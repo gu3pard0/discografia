@@ -226,6 +226,7 @@ button.abrir{display:block;width:100%;padding:0;border:0;background:none}
   <label class="btn">Importar<input type="file" id="importar" accept=".json" hidden></label>
   <button id="vincular" hidden>Copia automática</button>
   <button id="cero">Empezar de cero</button>
+  <button id="fallo">Reportar fallo</button>
   <div id="nube" class="tools" role="status" hidden></div>
   <nav id="nav"></nav>
   <div id="filtro" class="tools">
@@ -262,7 +263,7 @@ function guardar(){
       catch(e){extra='. OJO: no se pudo escribir la copia automática'}
     }
     aviso('Guardado en este navegador'+extra+' · '+new Date().toLocaleTimeString('es-ES'));
-  }).catch(e=>aviso('ERROR al guardar: exporta una copia ahora. '+(e&&e.message||'')));
+  }).catch(e=>{apuntarFallo('guardar',e&&e.message);aviso('ERROR al guardar: exporta una copia ahora. '+(e&&e.message||''))});
 }
 addEventListener('visibilitychange',()=>{if(timer)guardar()});
 const valido=d=>d&&Array.isArray(d.releases)&&d.releases.every(r=>Array.isArray(r.tracks))&&Array.isArray(d.paises);
@@ -2327,6 +2328,27 @@ function verCuriosidades(app){
   g.forEach(([n,l])=>app.append(el('h2',{textContent:n}),el('div',{className:'card'},...l.map(t=>el('p',{textContent:t})))));
 }
 
+/* ---------- reportar fallos ---------- */
+/* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
+const VERSION='2027-01-01 b';
+let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
+function apuntarFallo(donde,texto){
+  let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
+  const c=clave();if(c)t=t.split(c).join('[clave]');
+  fallos=[...fallos,`${new Date().toISOString()} [${donde}] ${t.slice(0,220)}`].slice(-12);
+  try{localStorage.setItem('disco-fallos',JSON.stringify(fallos))}catch(e){}
+}
+addEventListener('error',e=>apuntarFallo('web',e.message+' (línea '+e.lineno+')'));
+addEventListener('unhandledrejection',e=>apuntarFallo('web',e.reason&&e.reason.message||e.reason));
+$('#fallo').onclick=()=>{
+  const cuerpo=['**Qué estaba haciendo y qué ha pasado:**','','(escríbelo aquí)','','---','Versión: '+VERSION,'Pestaña: '+vista,
+    'Pantalla: '+innerWidth+'×'+innerHeight,'Navegador: '+navigator.userAgent,'Conectado: '+(navigator.onLine?'sí':'no'),
+    'Nube: '+($('#nube span')?.textContent||'sin usar')+' (versión '+meta.version+')',
+    'Tamaño de los datos: '+Math.round(local().length/1024)+' KB','','Últimos fallos:','```',...(fallos.length?fallos:['ninguno registrado']),'```'].join('\n');
+  const url='https://github.com/gu3pard0/discografia/issues/new?title='+encodeURIComponent('Fallo en '+vista)+'&body='+encodeURIComponent(cuerpo.slice(0,4000));
+  if(!open(url,'_blank'))location.href=url;
+};
+
 /* ---------- nube (Supabase) ---------- */
 /* vacío = la web funciona solo en este navegador. La llave «publishable» es pública; lo que protege es tu clave. */
 const NUBE={url:'https://ageqerrsdkznrwftlmsg.supabase.co',llave:'sb_publishable_L_9JStXOmZSFcFEdTw-8xA_ybi49jYT'};
@@ -2339,8 +2361,45 @@ async function rpc(f,args){
   if(NUBE.llave.startsWith('eyJ'))h.Authorization='Bearer '+NUBE.llave;
   const r=await fetch(NUBE.url.replace(/\/+$/,'')+'/rest/v1/rpc/disco_'+f,{method:'POST',headers:h,body:JSON.stringify({clave:clave(),...args})});
   const t=await r.text();
-  if(!r.ok)throw new Error(t.includes('CLAVE_INCORRECTA')?'CLAVE':'HTTP '+r.status);
+  if(!r.ok){
+    if(t.includes('CLAVE_INCORRECTA'))throw new Error('CLAVE');
+    let j={};try{j=JSON.parse(t)}catch(e){}
+    const err=new Error(`disco_${f}: HTTP ${r.status} ${j.code||''} ${String(j.message||'').slice(0,160)}`);err.codigo=j.code;throw err;
+  }
   return t?JSON.parse(t):null;
+}
+/* las imágenes viajan aparte, una vez cada una; en los datos va solo su referencia «img:…» */
+const recorrer=(v,f)=>typeof v==='string'?f(v):Array.isArray(v)?v.map(x=>recorrer(x,f)):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,recorrer(x,f)])):v;
+const idImg=new Map();
+async function idDe(d){
+  if(!idImg.has(d))idImg.set(d,[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(d)))].map(b=>b.toString(16).padStart(2,'0')).join(''));
+  return idImg.get(d);
+}
+async function aligerar(paq){
+  const fotos=[];recorrer(paq,v=>{if(v.startsWith('data:'))fotos.push(v);return v});
+  for(const d of fotos)await idDe(d);
+  return {ligero:recorrer(paq,v=>v.startsWith('data:')?'img:'+idImg.get(v):v),fotos:new Map(fotos.map(d=>[idImg.get(d),d]))};
+}
+async function prepararEnvio(texto){
+  const {ligero,fotos}=await aligerar(JSON.parse(texto));
+  if(fotos.size){
+    const ya=new Set(await rpc('img_ids'));const faltan=[...fotos].filter(([id])=>!ya.has(id));
+    for(let i=0;i<faltan.length;i++){
+      estadoNube(`Subiendo imágenes ${i+1} de ${faltan.length}…`);
+      await rpc('img_subir',{cual:faltan[i][0],dato:faltan[i][1]});
+    }
+  }
+  return ligero;
+}
+async function completar(paq){
+  const {fotos}=await aligerar(paquete()),faltan=new Set();
+  recorrer(paq,v=>{if(v.startsWith('img:')&&!fotos.has(v.slice(4)))faltan.add(v.slice(4));return v});
+  const l=[...faltan];
+  for(let i=0;i<l.length;i+=5){
+    estadoNube(`Bajando imágenes ${i+1} de ${l.length}…`);
+    Object.entries(await rpc('img_leer',{cuales:l.slice(i,i+5)})).forEach(([id,d])=>fotos.set(id,d));
+  }
+  return recorrer(paq,v=>v.startsWith('img:')?fotos.get(v.slice(4))||'':v);
 }
 function huella(t){let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return t.length+':'+(h>>>0)}
 const local=()=>JSON.stringify(paquete());
@@ -2359,12 +2418,14 @@ async function ponerDatos(paq){
 }
 async function bajar(antes){
   const r=await rpc('leer');if(!r)return;
+  const datos=await completar(r.datos);
   if(local()!==antes){otraVez=true;return}  /* has tocado algo mientras bajaba */
-  await ponerDatos(r.datos);await apuntar(r.version,local());
+  await ponerDatos(datos);await apuntar(r.version,local());
 }
 async function subir(forzar){
   const texto=local();
-  const r=await rpc('guardar',{base:meta.version,nuevos:JSON.parse(texto),forzar:!!forzar});
+  const nuevos=await prepararEnvio(texto);
+  const r=await rpc('guardar',{base:meta.version,nuevos,forzar:!!forzar});
   if(r.ok)await apuntar(r.version,texto);else otraVez=true;
 }
 function hayConflicto(){
@@ -2375,13 +2436,18 @@ function hayConflicto(){
 async function resolver(gana){
   try{
     if(gana){meta.version=await rpc('version');await subir(true)}
-    else{await rpc('apartar',{d:JSON.parse(local())});await bajar(local())}
+    else{await rpc('apartar',{d:await prepararEnvio(local())});await bajar(local())}
     conflicto=false;sincronizar();
   }catch(e){falloNube(e)}
 }
 function falloNube(e){
-  if(e.message==='CLAVE'){claveNube('');estadoNube('Clave incorrecta. Aquí se guarda, pero no sube.')}
-  else estadoNube('Sin conexión con la nube: se guarda aquí y subirá después.',boton('Reintentar',sincronizar,'Reintentar'));
+  if(e.message==='CLAVE'){claveNube('');estadoNube('Clave incorrecta. Aquí se guarda, pero no sube.');return}
+  apuntarFallo('nube',e.message);
+  const texto=e.codigo==='PGRST202'?'Falta ejecutar supabase-2.sql en Supabase. Aquí se guarda igual.'
+    :e.codigo==='57014'?'La nube ha tardado demasiado: se guarda aquí y se puede reintentar.'
+    :e.name==='TypeError'?'Sin conexión con la nube: se guarda aquí y subirá después.'
+    :'La nube ha dado un error: se guarda aquí. Pulsa «Reportar fallo».';
+  estadoNube(texto,boton('Reintentar',sincronizar,'Reintentar'));
 }
 async function sincronizar(){
   clearTimeout(relojNube);
@@ -2397,7 +2463,7 @@ async function sincronizar(){
       if(remota===meta.version){if(cambiado&&(remota||algoLocal()))await subir()}
       else if(!remota){meta.version=0;if(algoLocal())await subir()}
       else if(!cambiado||!algoLocal())await bajar(texto);
-      else{const r=await rpc('leer');if(JSON.stringify(ordenar(r.datos))===JSON.stringify(ordenar(JSON.parse(texto))))await apuntar(r.version,texto);else{hayConflicto();return}}
+      else{const r=await rpc('leer');if(JSON.stringify(ordenar((await aligerar(r.datos)).ligero))===JSON.stringify(ordenar((await aligerar(JSON.parse(texto))).ligero)))await apuntar(r.version,texto);else{hayConflicto();return}}
     }while(otraVez&&++vueltas<3);
     estadoNube('Nube al día · '+new Date().toLocaleTimeString('es-ES'));
   }catch(e){falloNube(e)}
@@ -2420,7 +2486,7 @@ async function verCopiasNube(){
   const d=ventanaNube(el('h3',{textContent:'Copias en la nube'}),
     ...(lista.length?lista.map(c=>el('p',{},el('span',{textContent:new Date(c.guardada).toLocaleString('es-ES')+' · '+(motivos[c.motivo]||c.motivo)+' '}),
       boton('Recuperar',async()=>{d.close();if(!await preguntar('Se carga esa copia. Lo que tienes ahora se guarda como otra copia.','Recuperar'))return;
-        try{const datos=await rpc('copia',{cual:c.id});meta.version=await rpc('version');await rpc('apartar',{d:JSON.parse(local())});await ponerDatos(datos);conflicto=false;await subir();sincronizar()}catch(e){falloNube(e)}},'Recuperar')))
+        try{const datos=await rpc('copia',{cual:c.id});meta.version=await rpc('version');await rpc('apartar',{d:await prepararEnvio(local())});await ponerDatos(await completar(datos));conflicto=false;await subir();sincronizar()}catch(e){falloNube(e)}},'Recuperar')))
       :[el('p',{textContent:'Todavía no hay copias. Se crea una al día cuando cambias algo.'})]),
     boton('Cerrar',()=>d.close(),'Cerrar'));
 }
