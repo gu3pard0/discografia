@@ -2330,7 +2330,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-01 c';
+const VERSION='2027-01-01 d';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
@@ -2507,15 +2507,25 @@ async function arrancarLector(){
   lector=true;document.body.classList.add('lector');
   S=enBlanco();preparar();vista='wiki';pintar();
   const barra=t=>{$('#nube').hidden=false;$('#nube').replaceChildren(el('span',{textContent:t}),boton('Entrar con clave',pedirClave,'Entrar con clave'))};
-  barra('Modo lectura · cargando…');
+  barra('Modo lectura · cargando…');$('#app').replaceChildren(el('p',{textContent:'Cargando tus datos…'}));
   try{
     const r=await rpc('publico');
     if(!r){barra('Modo lectura · todavía no hay nada guardado.');return}
     const faltan=new Set();recorrer(r.datos,v=>{if(v.startsWith('img:'))faltan.add(v.slice(4));return v});
     const fotos=new Map(),l=[...faltan];
-    for(let i=0;i<l.length;i+=5)Object.entries(await rpc('publico_img',{cuales:l.slice(i,i+5)})).forEach(([id,d])=>fotos.set(id,d));
-    const {carreras,...datos}=recorrer(r.datos,v=>v.startsWith('img:')?fotos.get(v.slice(4))||'':v);
-    copias=carreras||[];S=datos;preparar();pintar();
+    const poner=()=>{
+      const {carreras,...datos}=recorrer(r.datos,v=>v.startsWith('img:')?fotos.get(v.slice(4))||'':v);
+      copias=carreras||[];S=datos;preparar();
+    };
+    /* primero los textos, que llegan enseguida; si la carrera en uso está vacía, se empieza por la lista */
+    poner();if(!titulados().length&&copias.length)vista='carreras';pintar();
+    barra(l.length?'Modo lectura · cargando imágenes…':'Modo lectura');
+    const tandas=[];for(let i=0;i<l.length;i+=5)tandas.push(l.slice(i,i+5));
+    await Promise.all(tandas.map(async cuales=>Object.entries(await rpc('publico_img',{cuales})).forEach(([id,d])=>fotos.set(id,d))));
+    /* si mientras tanto has abierto otra carrera, se queda la que has abierto */
+    const abierta=S.copiaId;poner();
+    const otra=copias.find(c=>c.id===abierta&&abierta!==r.datos.copiaId);if(otra){S=clonar(otra.datos);preparar()}
+    pintar();
     barra('Modo lectura');
   }catch(e){
     apuntarFallo('lectura',e.message);
