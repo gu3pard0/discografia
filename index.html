@@ -1299,7 +1299,11 @@ const plural=(n,u,v)=>n+' '+(n===1?u:v);
 const comillas=t=>'«'+t+'»';
 const anioDe=r=>esISO(r.date)?r.date.slice(0,4):'';
 const mayor=(l,f)=>l.reduce((a,b)=>f(b)>f(a)?b:a,l[0]);
-const resumenPremios=l=>{const g=l.filter(n=>n.res==='Ganado').length;return plural(l.length,'nominación','nominaciones')+(g?' y '+plural(g,'premio','premios'):', sin premios por ahora')};
+/* los premios van dentro de las nominaciones: «4 premios de 5 nominaciones» */
+const resumenPremios=l=>{const g=l.filter(n=>n.res==='Ganado').length,n=l.length;
+  if(!g)return plural(n,'nominación','nominaciones')+', sin premios por ahora';
+  if(g<n)return plural(g,'premio','premios')+' de '+plural(n,'nominación','nominaciones');
+  return plural(g,'premio','premios')+(n>1?', uno por cada nominación':' por su única nominación')};
 const tipoTxt=r=>r.type==='Album'?'álbum':r.type;
 const meses=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/2629800000);
 
@@ -1381,7 +1385,9 @@ function capitulo(anio){
   if(pr.length){
     const g=pr.filter(n=>n.res==='Ganado'),p=pr.filter(n=>n.res==='Pendiente').length;
     const sola=pr.length===1;
-    frases.push(`En las galas de ${anio} recibió ${plural(pr.length,'nominación','nominaciones')}${g.length?` y ganó ${lista(g.map(n=>`${n.cat||'un premio'} en ${n.gala} por ${comillas(obraDe(n))}`))}`:p===pr.length?(sola?', todavía por resolver':', todavía por resolver'):(sola?', que no llegó a ganar':', sin llegar a ganar ninguna')}.`);
+    const ganadas=lista(g.map(n=>`${n.cat||'un premio'} en ${n.gala} por ${comillas(obraDe(n))}`));
+    frases.push(g.length===pr.length?`En las galas de ${anio} ganó ${ganadas}.`
+      :`En las galas de ${anio} recibió ${plural(pr.length,'nominación','nominaciones')}${g.length?`, de las que ganó ${g.length===1?'una':g.length}: ${ganadas}`:p===pr.length?', todavía por resolver':sola?', que no llegó a ganar':', sin llegar a ganar ninguna'}.`);
   }
   const actos=actPublicas().filter(a=>a.year===anio&&!yaContado(a.gala,manual)),gala=a=>a.gala+(a.temas.length?', con '+lista(a.temas.map(t=>comillas(obraDe({ref:t})))):'');
   [['Actuó en ',actos.filter(a=>a.estado==='Actuó')],['Además, tiene confirmada su actuación en ',actos.filter(a=>a.estado!=='Actuó')]].forEach(([v,l],i)=>{
@@ -2566,7 +2572,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-01 l';
+const VERSION='2027-01-01 m';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
