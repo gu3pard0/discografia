@@ -246,6 +246,83 @@ nav button{white-space:nowrap}
 details>summary .rn{display:block;font-weight:400;font-size:12px;color:var(--mut)}
 @media(max-width:560px){.lote2.tres{grid-template-columns:1fr}.entradas{font-size:12px}.entradas input{padding:5px 4px}}
 .nom>*{min-width:0}@media(max-width:560px){.nom select,.nom input{width:100%;min-width:0}}
+dialog.x{--bg:#07070a;--ac:#e8c66a;--tono:#55557a;--tono2:#222;--tit:inherit;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:#f3f2ee;overflow:hidden}
+dialog.x[open]{display:flex;flex-direction:column}
+.x button,.x select{color:inherit;background:#ffffff12;border:1px solid #ffffff33;border-radius:20px;padding:6px 14px}.x select option,.x select optgroup{color:#111;background:#fff}
+.x button[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:#111}
+.x h2,.x h3,.x h4{font-family:var(--tit);color:#fff;text-transform:none;letter-spacing:0}.x h2{font-size:clamp(30px,6vw,76px);line-height:1;margin:12px 0;text-transform:uppercase;overflow-wrap:anywhere}
+.x h3{font-size:clamp(20px,3vw,32px);margin:0 0 14px;border:0}.x h4{font-size:16px;margin:18px 0 8px}.x a{color:var(--ac)}.x small{color:#ffffffa8}
+.x-barra{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;background:#000a;flex:none;max-height:40vh;overflow:auto}.x-barra>b{margin-right:auto;font-family:var(--tit);text-transform:uppercase;letter-spacing:.08em}
+.x-herr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.x-herr label{display:flex;gap:6px;align-items:center;margin:0}.x-herr input[type=range]{width:110px}.x-herr.centro{justify-content:center;padding:20px}
+.x-cuerpo{flex:1;overflow:auto;outline:0;min-height:0}.x-cuerpo>h2{text-align:center;padding:0 14px}.x .numeros{justify-content:center;flex-wrap:wrap}
+.x-sec{max-width:1150px;margin:0 auto;padding:34px 5vw}.x.anim .rev{opacity:0;transform:translateY(30px);transition:opacity .6s,transform .6s}.x.anim .rev.visto{opacity:1;transform:none}
+.x-entrada{position:relative;isolation:isolate;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 5vw;box-sizing:border-box;overflow:hidden}
+.x-entrada::before,.x-final::before{content:'';position:absolute;inset:-50px;z-index:-1;background:var(--img,none) center/cover,linear-gradient(135deg,var(--tono),var(--bg));filter:blur(38px) brightness(.35) saturate(1.3)}
+.x-entrada>button:first-child{padding:0;border:0;background:none;border-radius:8px}.x-entrada img{max-width:min(520px,86vw);max-height:56vh;border-radius:8px;box-shadow:0 30px 80px #000b;display:block}
+.x-entrada.corta{min-height:46vh}.x-entrada.fila{flex-direction:row;flex-wrap:wrap;gap:30px;text-align:left;min-height:70vh}.x-entrada.fila>div{max-width:520px}
+.x button.x-pasar{background:#fff;color:#000;border:0;padding:11px 24px;font-weight:700;margin-top:14px}
+.x-mos{columns:4 190px;column-gap:14px}.x-mos button{display:block;width:100%;break-inside:avoid;margin:0 0 14px;padding:0;border:0;background:none;border-radius:6px;text-align:left}.x-mos img{width:100%;display:block;border-radius:6px}.x-mos small{display:block;margin-top:4px}
+.x-mos.chico{columns:6 120px}.x-mos.polaroid button{background:#f4f1ea;padding:8px 8px 4px;border-radius:3px;color:#222;box-shadow:0 12px 30px #0009;rotate:-1.2deg}.x-mos.polaroid button:nth-child(even){rotate:1.4deg}.x-mos.polaroid small{color:#333;text-align:center;padding:6px 0}
+.x-mos.vinilos{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:26px}
+.x.anim .x-mos button,.x.anim .x-carteles button,.x.anim .x-premio,.x.anim .x-marco{transition:scale .2s,rotate .2s}.x .x-mos button:hover,.x .x-carteles button:hover,.x .x-premio:hover{scale:1.03}
+.x-franja{display:flex;height:22px;border-radius:5px;overflow:hidden;margin:6px 0;flex:1;min-width:70px;background:#ffffff10}.x-franja i{flex-basis:0}
+.x-fila{display:flex;gap:12px;align-items:center}.x-fila span{width:140px;flex:none}
+.x-muro .x-cuerpo{background:#000;display:flex;flex-direction:column;justify-content:safe center}.x-grupo{flex:none}.x-grupo h3{margin:0;padding:10px;height:44px;box-sizing:border-box;font-size:20px}
+.x-pared{display:grid;grid-template-columns:repeat(auto-fill,var(--lado,140px));grid-auto-rows:var(--lado,140px);grid-auto-flow:dense;justify-content:center;align-content:start}
+.x-pared button{position:relative;padding:0;border:0;border-radius:0;background:#111;overflow:hidden;min-width:0;min-height:0}.x-pared button.gr{grid-column:span 2;grid-row:span 2}
+.x-pared img{width:100%;height:100%;object-fit:cover;display:block}.x-pared span{display:none;position:absolute;left:0;right:0;bottom:0;padding:14px 5px 4px;background:linear-gradient(transparent,#000e);text-align:left;font-size:11px;line-height:1.2}.x-pared.textos span{display:block}.x-pared span b,.x-pared span small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x-volver{display:none;position:absolute;right:10px;bottom:10px;opacity:.35}.x.limpio .x-barra,.x.limpio .x-grupo h3,.x.limpio .x-pared span{display:none}.x.limpio .x-volver{display:block}
+.x-evo .x-etapa{padding:38px 5vw;background:linear-gradient(180deg,color-mix(in srgb,var(--tono) 45%,var(--bg)),var(--bg) 85%)}
+.x-linea{display:flex;gap:18px;overflow-x:auto;padding:14px 0}.x-linea figure{margin:0;width:220px;flex:none}.x-linea button{padding:0;border:0;border-radius:6px}.x-linea img{width:220px;height:220px;object-fit:cover;display:block;border-radius:6px}.x-linea figcaption{display:flex;flex-direction:column;margin-top:6px}
+.x-dos{display:grid;grid-template-columns:1fr 1fr;gap:3vw;padding:20px 3vw}.x-dos>div{min-width:0}.x-dos select{width:100%;margin-bottom:12px}
+.x-puertas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:0 4vw 40px}
+.x .puerta,.x-menu button,.x .x-final{position:relative;isolation:isolate;overflow:hidden;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:18px;border:0;border-radius:10px;color:#fff}
+.x .puerta::before,.x-menu button::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#000e,#0003 70%),var(--img,none) center/cover,linear-gradient(135deg,#3b0d14,#1a1030 55%,#06141f)}
+.x-menu button::before{background:linear-gradient(0deg,#000e,#0003 70%),var(--img,linear-gradient(135deg,#3b0d14,#1a1030 55%,#06141f)) center/cover}.x .puerta::before{background:linear-gradient(0deg,#000e,#0003 70%),var(--img,linear-gradient(135deg,#3b0d14,#1a1030 55%,#06141f)) center/cover}
+.x .puerta b,.x-menu b{font-size:22px;font-family:var(--tit);text-transform:uppercase}
+.x .x-final{width:100%;min-height:280px;align-items:center;justify-content:center;text-align:center}.x .x-final b{font-size:clamp(24px,5vw,50px);text-transform:uppercase;font-family:var(--tit)}
+.x-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}.x-menu button{position:relative;isolation:isolate;overflow:hidden;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:16px;border:0;border-radius:12px;color:#fff;background:#111}.x-menu button small{color:#ffffffcc}
+.x-sala{padding:30px 5vw 60px;min-height:100%;box-sizing:border-box}.x-sala>h2{text-align:center}
+.x.anim .x-sala,.x.anim .x-puertas{animation:xentra .6s ease both}@keyframes xentra{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.x-museo[data-sala=discos] .x-cuerpo{background:radial-gradient(ellipse at 50% -10%,#3a2a18,#0b0806 65%)}
+.x-museo[data-sala=fotos] .x-cuerpo{background:radial-gradient(circle at 20% 0,#ffffff22,transparent 40%),#1c1b1a}
+.x-museo[data-sala=videos] .x-cuerpo{background:radial-gradient(ellipse at 50% 0,#12233f,#020205 70%)}
+.x-museo[data-sala=directo] .x-cuerpo{background:linear-gradient(105deg,transparent 20%,#a0206033 35%,transparent 50%,#2050c033 70%,transparent 85%),#08040c}
+.x-museo[data-sala=premios] .x-cuerpo{background:radial-gradient(ellipse at 50% 0,#4a3a10,#0a0802 70%)}
+.x-museo[data-sala=certs] .x-cuerpo{background:radial-gradient(ellipse at 50% 0,#2b3038,#07080a 70%)}
+.x-museo[data-sala=docus] .x-cuerpo{background:linear-gradient(#240507,#050000 60%)}
+.x-museo[data-sala=inedito] .x-cuerpo{background:repeating-linear-gradient(0deg,#16130f 0 3px,#1a1712 3px 4px)}
+.x-carteles{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;margin:10px 0}.x .x-carteles button{display:flex;flex-direction:column;align-items:center;gap:6px;width:190px;padding:0;border:0;background:none;border-radius:8px;text-align:center}.x-carteles img,.x-carteles button>span{width:190px;height:260px;object-fit:cover;border-radius:8px;box-shadow:0 16px 40px #000a;display:flex;align-items:center;justify-content:center;background:#ffffff10}
+.x .x-carteles.grandes button{width:250px}.x-carteles.grandes img,.x-carteles.grandes button>span{width:250px;height:250px;object-fit:contain}
+.x-videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}.x-video button{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:8px;overflow:hidden;background:#000}.x-video img{width:100%;height:100%;object-fit:cover}.x-video button span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;text-shadow:0 2px 12px #000}.x-video iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px}.x-video p{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:6px 0}
+.x .pl{background:none;border:0;padding:0;color:var(--ac);border-radius:0;text-align:left}
+.x-inedito{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}.x-inedito article{background:#ffffff0d;border:1px dashed #ffffff33;border-radius:8px;padding:12px}.x-inedito img{width:100%;border-radius:6px}.x-inedito button{padding:0;border:0}
+.x-album .x-cuerpo{background:linear-gradient(180deg,color-mix(in srgb,var(--tono) 35%,var(--bg)),var(--bg) 60%,color-mix(in srgb,var(--tono2) 30%,var(--bg)))}
+.x-libreto{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}.x-tracks{list-style:none;padding:0;margin:0}.x .x-tracks button{display:flex;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #ffffff22;border-radius:0;padding:11px 4px}.x-tracks button[aria-current="true"]{color:var(--ac)}.x-tracks i{width:22px;font-style:normal;opacity:.6}.x-tracks span{flex:1}.x-tracks em{font-style:normal;opacity:.6}.x-detalle:empty::after{content:'Pulsa una canción para conocerla.';opacity:.6}.x-mut{opacity:.6}
+.x-criticas{display:grid;gap:10px}.x .critica{color:#f3f2ee}
+.x-tabla,.x-graf{overflow-x:auto;background:#f6f4ef;color:#1a1a1a;border-radius:8px;padding:8px;margin-top:12px}.x-tabla button{color:#1a1a1a}.x-graf *{color:#1a1a1a}
+.x-gira .x-cuerpo{background:linear-gradient(180deg,color-mix(in srgb,var(--tono) 30%,var(--bg)),var(--bg) 70%)}
+.x-gira .card{background:#f1efe9;color:#222}
+.x.anim polyline.trazo{stroke-dasharray:var(--largo);stroke-dashoffset:var(--largo);animation:xtrazo 5s .4s ease forwards}@keyframes xtrazo{to{stroke-dashoffset:0}}
+.x-fechas{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.x .x-fecha{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border-radius:10px;padding:12px}.x .x-fecha.futura{border-style:dashed;opacity:.65}
+.x-setl{columns:2 240px}.x-setl em{font-style:normal;opacity:.6}.x-nombres{font-size:22px;line-height:1.7}.x-so{color:var(--ac);text-transform:uppercase;letter-spacing:.2em}
+.x-vitrina{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:stretch;margin:10px 0}
+.x .x-premio{display:flex;flex-direction:column;align-items:center;gap:3px;width:180px;background:none;border:0;border-radius:10px;text-align:center;padding:8px}
+.x-luzp{display:flex;align-items:flex-end;justify-content:center;width:100%;height:210px;background:radial-gradient(ellipse at 50% 85%,#ffe7a055,transparent 65%);border-bottom:3px solid #ffffff2a}.x-luzp img,.x-luzp svg{max-width:150px;max-height:190px;height:auto}.x-luzp .x-trofeo-gen,.x-luzp svg{width:150px;height:170px}
+.x.anim .x-premio.nuevo{animation:xnuevo 1.4s ease both}@keyframes xnuevo{0%{opacity:0;transform:translateY(50px) scale(.4)}60%{opacity:1;transform:scale(1.12);filter:drop-shadow(0 0 26px #ffe08a)}100%{transform:none;filter:none}}
+.x .x-marco{background:#15151a;border:6px solid #2c2a26;border-radius:4px;padding:0;width:230px}
+.x-placa{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:18px 12px;text-align:center;width:100%;box-sizing:border-box}.x-placa h4,.x-placa p{margin:2px 0}.x-placa i{font-size:9px;opacity:.55;margin-top:8px}.x-placa em{position:absolute;top:10px;right:12px;font-style:normal;font-weight:700;color:var(--ac)}
+.x-discoc{width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:10px;background:repeating-radial-gradient(circle,transparent 0 3px,#0000001f 3px 4px),conic-gradient(from 20deg,var(--m1),var(--m2),var(--m1),var(--m3),var(--m1),var(--m2),var(--m1));box-shadow:0 8px 24px #000b}
+.x-discoc img,.x-discoc span{width:62px;height:62px;border-radius:50%;object-fit:cover;background:#111;box-shadow:0 0 0 3px #0008}
+.n-Plata{--m1:#b9bcc2;--m2:#fff;--m3:#83878f}.n-Oro{--m1:#d4a83c;--m2:#fff0b0;--m3:#8f6a14}.n-Platino{--m1:#cfd6de;--m2:#fff;--m3:#8fa0b4}.n-Multiplatino{--m1:#c3c9ee;--m2:#fff;--m3:#7a6fb0}.n-Diamante{--m1:#a8e4f4;--m2:#fff;--m3:#d5a6ee}
+dialog.x.x-luz{background:#000e;align-items:center;justify-content:center;gap:10px;padding:16px;box-sizing:border-box;overflow:auto}.x-luz>img{max-width:96%;max-height:76vh;object-fit:contain;margin:auto}.x-luz>.x-placa{max-width:420px;margin:auto;scale:1.15}.x-peana{display:flex;flex-direction:column;align-items:center;margin:auto;text-align:center}.x-peana img,.x-peana svg{max-width:70vw;max-height:50vh;height:min(340px,48vh);width:auto}.x-peana .x-trofeo-gen svg{width:min(340px,70vw)}.x-cerrar{position:absolute;top:10px;right:14px}
+.x-titulares{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:14px 0}.x .x-titulares button{display:flex;flex-direction:column;text-align:left;border-radius:4px;background:#f4f1ea;color:#1a1a1a;padding:12px;font-family:Georgia,serif}.x-titulares small{color:#555}.x-dato{border-left:3px solid var(--ac);padding-left:12px;font-size:17px}
+.x-doc article .x-sec,.x-film article .x-sec{max-width:900px}
+.x-huecos{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}.x-huecos>div{display:flex;flex-direction:column;align-items:center;gap:3px}.hueco.trofeo{background-size:contain;background-repeat:no-repeat;width:90px;height:90px}
+@media(max-width:700px){.x-dos{grid-template-columns:1fr 1fr;gap:8px;padding:10px}.x-libreto{grid-template-columns:1fr}.x-linea figure,.x-linea img{width:160px}.x-linea img{height:160px}.x-barra>b{width:100%}.x-barra button,.x-barra select{font-size:12px;padding:5px 9px}.x-carteles img,.x .x-carteles button,.x-carteles button>span{width:140px}.x-carteles img,.x-carteles button>span{height:190px}.x .x-carteles.grandes button,.x-carteles.grandes img,.x-carteles.grandes button>span{width:150px;height:150px}.x .x-carteles.grandes button{height:auto}.x .x-premio{width:140px}.x .x-marco{width:160px}.x-discoc{width:110px;height:110px}.x-discoc img,.x-discoc span{width:46px;height:46px}}
+.x-video p .pl{margin:0;min-height:0}
+@media(max-width:700px){.x-herr{flex-wrap:nowrap;overflow-x:auto;max-width:100%}.x-herr>*{flex:none;white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){.x *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -429,7 +506,7 @@ function preparar(){
     if(f.tarda)f.tarda=String(f.tardaU==='semanas'?7*f.tarda:f.tardaU==='días'?Math.max(1,f.tarda):1);
     delete f.tardaU;
   }));
-  S.momentos=S.momentos||[];prepararAmpliacion();prepararSegunda();
+  S.momentos=S.momentos||[];prepararAmpliacion();prepararSegunda();prepararTercera();
   S.espera=S.espera??7;
   S.filtro=S.filtro||{modo:'todo',desde:'',hasta:''};
   S.copiar=S.copiar||{premios:'no',giras:'no',festivales:'no'};
@@ -792,6 +869,7 @@ const galas=()=>[...S.galas].sort(porNombre);
 const lanzamiento=id=>S.releases.find(r=>r.id===id);
 const cancion=id=>canciones().find(t=>t.id===id);
 function obraDe(n){
+  const doc=S.docus&&S.docus.find(d=>d.id===n.ref);if(doc)return tituloDocu(doc);
   const bso=S.bandas&&S.bandas.find(b=>b.id===n.ref);if(bso)return tituloBanda(bso);
   if(n.ref==='artista')return S.artista||'Noah';
   const x=n.ref&&(lanzamiento(n.ref)?.title||cancion(n.ref)?.name);
@@ -816,7 +894,7 @@ function selectorObra(n){
   const grupo=(t,l)=>el('optgroup',{label:t},...l);
   const sel=el('select',{ariaLabel:'Obra o artista'},op('','¿Qué está nominado?'),op('artista','Artista: '+(S.artista||'(sin nombre)')),
     grupo('Álbumes y EPs',titulados().filter(r=>r.type!=='Single').map(r=>op(r.id,r.title||r.type))),
-    grupo('Canciones',canciones().map(t=>op(t.id,t.name))),grupo('Bandas sonoras',bandas().map(b=>op(b.id,tituloBanda(b)))));
+    grupo('Canciones',canciones().map(t=>op(t.id,t.name))),grupo('Bandas sonoras',bandas().map(b=>op(b.id,tituloBanda(b)))),grupo('Documentales',docus().map(d=>op(d.id,tituloDocu(d)))));
   if(!n.ref&&n.obra)sel.append(op('texto','Sin enlazar: '+n.obra));
   sel.value=n.ref||(n.obra?'texto':'');
   sel.onchange=()=>{if(sel.value==='texto')return;n.ref=sel.value;n.obra=n.ref?obraDe({ref:n.ref}):'';pintar();cambio()};
@@ -2136,7 +2214,6 @@ function pintar(){
   document.title=$('h1').textContent=S.artista||'Noah';
   cacheHitos=null;
   if(vista==='stats'){verStats(app);return statsAmpliadas(app)}
-  if(vista==='universo')return verEraEdit(app);
   if(vista==='crono')return verCrono(app);
   if(vista==='prensa')return verPrensa(app);
   if(vista==='listas')return verListas(app);
@@ -2148,6 +2225,8 @@ function pintar(){
   if(vista==='giras')return verGiras(app);
   if(vista==='eras')return verEras(app);
   if(vista==='records')return verRecords(app);
+  if(vista==='universo')return verUniverso(app);
+  if(vista==='material')return lector?verUniverso(app):verMaterial(app);
   if(vista==='productividad')return verProductividad(app);
   if(vista==='wiki')return verWiki(app);
   if(vista==='premios')return verPremios(app);
@@ -2257,7 +2336,7 @@ $('#vincular').onclick=async()=>{
 
 /* ---------- carreras guardadas ---------- */
 let copias=[],criterio='streams';
-const hayDatos=d=>!!d&&(['noticias','eventos','listas','eras','fotos','inedito','bandas'].some(k=>(d[k]||[]).length)||Object.keys(d.publico||{}).length||Object.values(d.wiki||{}).some(Boolean)||d.releases.length||Object.keys(d.historial||{}).length||(d.galas||[]).length||(d.directo||[]).length||(d.docus||[]).length||(d.certs||[]).length);
+const hayDatos=d=>!!d&&(['noticias','eventos','listas','eras','fotos','inedito','bandas','capitulos'].some(k=>(d[k]||[]).length)||Object.keys(d.publico||{}).length||Object.keys(d.trofeos||{}).length||Object.values(d.wiki||{}).some(Boolean)||d.releases.length||Object.keys(d.historial||{}).length||(d.galas||[]).length||(d.directo||[]).length||(d.docus||[]).length||(d.certs||[]).length);
 const enBlanco=()=>({releases:[],oyentes:'',subs:'',paises:[],notas:''});
 const nuevoId=()=>'k'+Math.random().toString(36).slice(2,10);
 const clonar=d=>JSON.parse(JSON.stringify(d));
@@ -2420,7 +2499,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-01 f';
+const VERSION='2027-01-01 g';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
@@ -2950,28 +3029,6 @@ const eraDe=f=>esISO(f)?erasOrden().filter(e=>esISO(e.desde)&&e.desde<=f&&(!esIS
 const TIPOS_FOTO=['Promocional','Estudio','Concierto','Gala','Aparición pública'];
 const TIPOS_INEDITO=['Proyecto cancelado','Portada alternativa','Canción descartada','Otro'];
 function decisivos(){return cronologia().filter(h=>(h.id.startsWith('e:')&&(S.eventos.find(e=>'e:'+e.id===h.id)||{}).decisivo))}
-function verEraEdit(app){
-  app.append(h2('Universo'));
-  app.append(el('div',{className:'tools'},el('button',{className:'main',textContent:'Entrar en el Universo de '+(S.artista||'Noah'),disabled:!titulados().length,onclick:()=>universo()})));
-  if(lector)return;
-  const sec=(titulo,lista_,nuevo,texto,pintaUno)=>app.append(h2(titulo),el('div',{className:'tools'},boton(texto,()=>{lista_.push(nuevo());repintar()})),...lista_.map(pintaUno));
-  app.append(el('div',{className:'tools'},boton('Editar las eras',()=>irVista('eras'))));
-  sec('Galería fotográfica',S.fotos,()=>({id:uid('h'),img:'',pie:'',fecha:S.hoy,tipo:'Promocional'}),'+ Foto',f=>el('div',{className:'card'},
-    el('div',{className:'head'},subirImagen(f,'img','Foto'),el('div',{className:'info'},entrada_(f,'pie','Pie de foto'),
-      selSimple(TIPOS_FOTO,f.tipo,v=>{f.tipo=v;cambio()},'Tipo de foto'),el('input',{type:'date',value:f.fecha,ariaLabel:'Fecha de la foto',onchange(){f.fecha=this.value;cambio()}}),
-      el('div',{className:'tools'},boton('Borrar',()=>borrar(S.fotos,S.fotos.indexOf(f),f.pie||'foto'),'Borrar foto'))))));
-  const temas=canciones().filter(t=>t.name),con=temas.filter(t=>t.id in S.detras);
-  app.append(h2('Detrás de las canciones'),el('div',{className:'tools'},selSimple([['','+ Elegir canción…'],...temas.filter(t=>!(t.id in S.detras)).map(t=>[t.id,t.name])],'',v=>{if(v){S.detras[v]='';repintar()}},'Añadir historia de una canción')),
-    ...con.map(t=>el('div',{className:'card'},el('div',{className:'tools'},el('span',{className:'type',textContent:t.name}),boton('Borrar',async()=>{if(await preguntar(`¿Borrar la historia de "${t.name}"?`,'Borrar')){delete S.detras[t.id];repintar()}},'Borrar historia')),
-      area(S.detras,t.id,'Significado, contexto personal, anécdotas, cómo se hizo',4))));
-  sec('Material inédito',S.inedito,()=>({id:uid('i'),titulo:'',tipo:'Canción descartada',texto:'',img:''}),'+ Material',x=>el('div',{className:'card'},
-    el('div',{className:'head'},subirImagen(x,'img','Imagen',1200),el('div',{className:'info'},entrada_(x,'titulo','Título'),selSimple(TIPOS_INEDITO,x.tipo,v=>{x.tipo=v;cambio()},'Tipo de material'),area(x,'texto','Qué era y por qué se quedó fuera'),
-      el('div',{className:'tools'},boton('Borrar',()=>borrar(S.inedito,S.inedito.indexOf(x),x.titulo),'Borrar material'))))));
-  app.append(h2('Epílogo'),el('div',{className:'card'},el('p',{textContent:retiro()?'Cómo terminó su trayectoria. Sale al final del Universo cuando la retirada es efectiva.':'Aparece en el Universo cuando el artista se retira.'}),
-    el('textarea',{value:S.epilogo,rows:4,ariaLabel:'Epílogo',oninput(){S.epilogo=this.value;cambio()}})));
-  app.append(el('p',{textContent:'Las entrevistas y declaraciones salen de la Hemeroteca, y los momentos decisivos, de la Cronología.'}));
-}
-
 /* ---------- universo: escenas ---------- */
 const parrafos=t=>String(t||'').split(/\n+/).filter(Boolean).map(x=>el('p',{textContent:sinMarcas(x)}));
 const escena=(clase,color,...h)=>{const s=el('section',{className:'escena '+clase},el('div',{className:'centro'},...h));if(color)s.style.setProperty('--tono',color);return s};
@@ -2985,13 +3042,13 @@ function escenaEra(e){
     el('button',{className:'pasar',textContent:'Ver la era al detalle',onclick:()=>fichaEra(e)}),
     e.estetica?el('div',{className:'estetica'},el('i'),el('div',{},...parrafos(e.estetica))):'',
     momentos.length?el('div',{},el('h4',{textContent:'Momentos decisivos'}),el('ul',{},...momentos.map(h=>el('li',{textContent:`${fecha(h.f,true)} · ${h.t}`})))):'',
-    citas(declaraciones().filter(n=>dentro(n.fecha))),galeria(S.fotos.filter(f=>f.img&&dentro(f.fecha))));
+    citas(declaraciones().filter(n=>dentro(n.fecha))),galeria(S.fotos.filter(f=>f.img&&!TIPOS_SIN_GALERIA.includes(f.tipo)&&dentro(f.fecha))));
 }
 function escenasFinales(){
   const out=[],sinEra=f=>!eraDe(f);
   const momentos=decisivos().filter(h=>sinEra(h.f));
   if(momentos.length)out.push(escena('era','',el('h2',{textContent:'Momentos decisivos'}),el('ul',{},...momentos.map(h=>el('li',{textContent:`${fecha(h.f,true)} · ${h.t}`})))));
-  const fotos=S.fotos.filter(f=>f.img&&sinEra(f.fecha)&&(!esISO(f.fecha)||f.fecha<=S.hoy));
+  const fotos=S.fotos.filter(f=>f.img&&!TIPOS_SIN_GALERIA.includes(f.tipo)&&sinEra(f.fecha)&&(!esISO(f.fecha)||f.fecha<=S.hoy));
   if(fotos.length)out.push(escena('era','',el('h2',{textContent:'Galería'}),galeria(fotos)));
   const dec=declaraciones().filter(n=>sinEra(n.fecha));
   if(dec.length)out.push(escena('era','',el('h2',{textContent:'En sus palabras'}),citas(dec)));
@@ -3839,7 +3896,7 @@ const MENU=[['Música',[['datos','Datos'],['portadas','Portadas'],['versiones','
   ['Medios',[['prensa','Hemeroteca'],['valoraciones','Valoraciones'],['docus','Documentales']]],
   ['Trayectoria',[['crono','Cronología'],['momentos','Momentos'],['eras','Eras'],['premios','Premios'],['certs','Certificaciones'],['retiro','Retirada']]],
   ['Números',[['stats','Estadísticas'],['records','Récords'],['productividad','Productividad'],['mapa','Mapa'],['curio','Curiosidades']]],
-  ['Historia',[['wiki','Wiki'],['universo','Universo']]],
+  ['Historia',[['wiki','Wiki'],['universo','Universo'],['material','Material del Universo']]],
   ['Carrera',[['carreras','Carreras'],['revisar','Revisar']]]];
 const EN_LECTURA=['wiki','portadas','universo','crono','prensa','listas','mapa','stats','curio','carreras','versiones','bandas','giras','valoraciones','eras','records','productividad'];
 function irVista(v){soloAnuales=false;vista=v;articulo=null;pintar();scrollTo(0,0)}
@@ -3849,6 +3906,577 @@ function pintarMenu(){
   $('#nav').replaceChildren(
     el('div',{className:'grupos'},...grupos.map(([n,l])=>el('button',{textContent:n,ariaCurrent:String(actual[0]===n),onclick(){irVista(l[0][0])}}))),
     el('div',{className:'subs'},...actual[1].map(([v,n])=>el('button',{textContent:n,'data-v':v,ariaCurrent:String(vista===v),onclick(){irVista(v)}}))));
+}
+
+/* ---------- tercera ampliación: el Universo visual ---------- */
+const TIPOS_FOTO_EXTRA=['Sesión de fotos','Vestuario y peinado','Imagen pública','Logotipo','Tipografía','Escenario','Actuación','Ciudad o recinto','Cartel de ciudad','Entradas y promoción','Portada alternativa','Vídeo'];
+const TIPOS_SIN_GALERIA=['Logotipo','Tipografía','Cartel de ciudad','Entradas y promoción','Portada alternativa','Vídeo'];
+const FUENTES={sans:['Moderna','inherit'],serif:['Clásica','Georgia,"Times New Roman",serif'],condensada:['Cartel','Impact,"Arial Narrow","Roboto Condensed",sans-serif-condensed,sans-serif'],mono:['Máquina de escribir','"Courier New",ui-monospace,monospace']};
+function prepararTercera(){
+  S.trofeos=S.trofeos||{};S.amb=S.amb||{};S.capitulos=S.capitulos||[];S.premioFecha=S.premioFecha||{};
+  (S.fotos||[]).forEach(f=>{f.id=f.id||uid('h')});
+  (S.directo||[]).forEach(g=>{idDir(g);(g.fechas||[]).forEach(f=>{f.id=f.id||uid('f')})});
+}
+const animado=()=>{let off=false;try{off=localStorage.getItem('disco-sin-anim')==='1'}catch(e){}return !off&&!matchMedia('(prefers-reduced-motion: reduce)').matches};
+const artista=()=>S.artista||'Noah';
+const perezosa=(src,alt,extra={})=>el('img',{src,alt,loading:'lazy',decoding:'async',...extra});
+const porFecha_=(a,b)=>String(a.fecha||a.date||'9999').localeCompare(String(b.fecha||b.date||'9999'));
+const yaPasado=f=>!esISO(f)||f<=S.hoy;
+const fotos=(filtro=()=>true)=>S.fotos.filter(f=>(f.img||f.enlace)&&yaPasado(f.fecha)&&filtro(f)).sort(porFecha_);
+const fotosDe=(ref,tipos)=>fotos(f=>f.ref===ref&&(!tipos||tipos.includes(f.tipo)));
+const ytId=u=>(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/.exec(u||'')||[])[1]||'';
+const esEnlace=u=>/^https?:\/\//.test(u||'');
+const videos=()=>[...canciones().filter(t=>esEnlace(t.video)).map(t=>({url:t.video,titulo:t.name,sub:tipoVersion(t)==='Original'?'Videoclip':'Videoclip · '+tipoVersion(t),ver:()=>fichaCancion(t),fecha:salidas().get(t),ref:(lanzamientoDe(t)||{}).id})),
+  ...fotos(f=>esEnlace(f.enlace)).map(f=>({url:f.enlace,titulo:f.pie||f.tipo,sub:f.tipo,ver:f.ref?()=>abrirRef(f.ref):null,fecha:f.fecha,ref:f.ref,img:f.img}))].filter(v=>yaPasado(v.fecha));
+function videoCard(v){
+  const id=ytId(v.url),img=v.img||(id?`https://i.ytimg.com/vi/${id}/hqdefault.jpg`:''),caja=el('div',{className:'x-video'});
+  const b=el('button',{ariaLabel:'Reproducir '+v.titulo,onclick(){if(id)caja.replaceChild(el('iframe',{src:`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`,title:v.titulo,allow:'autoplay; fullscreen; encrypted-media',allowFullscreen:true}),b);else open(v.url,'_blank','noopener')}},img?perezosa(img,''):'',el('span',{textContent:'▶'}));
+  caja.append(b,el('p',{},el('b',{textContent:v.titulo}),el('small',{textContent:v.sub}),el('a',{href:v.url,target:'_blank',rel:'noopener',textContent:'Abrir enlace'}),v.ver?enlace('Ver ficha',v.ver):''));
+  return caja;
+}
+
+/* lienzo a pantalla completa común a todas las experiencias */
+function escenario(clase,titulo){
+  const d=el('dialog',{className:'x '+clase+(animado()?' anim':''),ariaLabel:titulo});
+  const cuerpo=el('div',{className:'x-cuerpo',tabIndex:0}),herr=el('div',{className:'x-herr'});
+  const anim=el('button',{textContent:animado()?'Animaciones: sí':'Animaciones: no',onclick(){const on=d.classList.toggle('anim');try{localStorage.setItem('disco-sin-anim',on?'':'1')}catch(e){}this.textContent=on?'Animaciones: sí':'Animaciones: no'}});
+  d.append(el('header',{className:'x-barra'},el('b',{textContent:titulo}),herr,anim,
+    document.fullscreenEnabled?el('button',{textContent:'Pantalla completa',onclick(){document.fullscreenElement?document.exitFullscreen():d.requestFullscreen().catch(()=>{})}}):'',
+    el('button',{textContent:'× Salir',onclick:()=>d.close()})),cuerpo);
+  const a=S.amb||{};
+  if(a.acento)d.style.setProperty('--ac',a.acento);
+  if(a.fondo)d.style.setProperty('--bg',a.fondo);
+  if(FUENTES[a.fuente])d.style.setProperty('--tit',FUENTES[a.fuente][1]);
+  d.onclose=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});d.remove()};
+  document.body.append(d);d.showModal();
+  return {d,cuerpo,herr,aparecer(){
+    const ver=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visto');ver.unobserve(e.target)}}),{root:cuerpo,threshold:.08});
+    cuerpo.querySelectorAll('.rev').forEach(x=>ver.observe(x));
+  }};
+}
+/* las fichas normales se abren dentro de la app; aquí tienen que quedar por encima */
+const xsel=(ops,val,set,label)=>selSimple(ops,val,set,label);
+const xbot=(t,fn,on)=>el('button',{textContent:t,ariaPressed:on===undefined?null:String(!!on),onclick:fn});
+const seccion=(titulo,...h)=>el('section',{className:'x-sec rev'},titulo?el('h3',{textContent:titulo}):'',...h);
+const cifraX=(v,t)=>el('div',{},el('b',{textContent:v}),el('small',{textContent:t}));
+const cifrasX=l=>{const x=l.filter(c=>c&&c[0]!==null&&c[0]!=='—'&&c[0]!=='');return x.length?el('div',{className:'numeros'},...x.map(c=>cifraX(...c))):''};
+function ampliar(lista,i){
+  const d=el('dialog',{className:'x x-luz',ariaLabel:'Imagen ampliada'});
+  const pinta=()=>{const o=lista[i];d.replaceChildren(el('button',{className:'x-cerrar',textContent:'×',ariaLabel:'Cerrar',onclick:()=>d.close()}),
+    o.nodo?o.nodo():el('img',{src:o.img,alt:o.pie||''}),el('p',{textContent:o.pie||''}),
+    el('div',{className:'x-herr'},lista.length>1?xbot('← Anterior',()=>{i=(i+lista.length-1)%lista.length;pinta()}):'',o.ver?xbot('Ver ficha',o.ver):'',lista.length>1?xbot('Siguiente →',()=>{i=(i+1)%lista.length;pinta()}):''))};
+  d.onclose=()=>d.remove();d.onkeydown=e=>{if(lista.length>1&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){i=(i+(e.key==='ArrowRight'?1:lista.length-1))%lista.length;pinta()}};
+  pinta();document.body.append(d);d.showModal();
+}
+const pieFoto=f=>[f.pie||f.tipo,fecha(f.fecha,true)].filter(Boolean).join(' · ');
+const deFoto=f=>({img:f.img,pie:pieFoto(f),ver:f.ref?()=>abrirRef(f.ref):null});
+function mosaicoX(items,clase=''){
+  const l=items.filter(o=>o.img);
+  return el('div',{className:'x-mos '+clase},...l.map((o,i)=>el('button',{ariaLabel:'Ampliar '+(o.pie||'imagen'),onclick:()=>ampliar(l,i)},perezosa(o.img,o.pie||''),el('small',{textContent:o.pie||''}))));
+}
+const mosaicoFotos=(l,clase)=>mosaicoX(l.map(deFoto),clase);
+
+/* ---------- colores de las portadas ---------- */
+const cacheColores=new Map();
+async function colores(src,n=5){
+  if(cacheColores.has(src))return cacheColores.get(src);
+  let out=[];
+  try{
+    const img=new Image();img.src=src;await img.decode();
+    const c=el('canvas',{width:48,height:48}),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,48,48);
+    const d=x.getImageData(0,0,48,48).data,cubos=new Map();
+    for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const k=(d[i]>>5)<<6|(d[i+1]>>5)<<3|(d[i+2]>>5);const q=cubos.get(k)||cubos.set(k,[0,0,0,0]).get(k);q[0]+=d[i];q[1]+=d[i+1];q[2]+=d[i+2];q[3]++}
+    const total=[...cubos.values()].reduce((a,q)=>a+q[3],0);
+    for(const q of [...cubos.values()].sort((a,b)=>b[3]-a[3])){
+      const rgb=[q[0]/q[3],q[1]/q[3],q[2]/q[3]].map(Math.round);
+      if(out.every(o=>Math.hypot(o.rgb[0]-rgb[0],o.rgb[1]-rgb[1],o.rgb[2]-rgb[2])>60))out.push({rgb,peso:q[3]/total});
+      if(out.length===n)break;
+    }
+  }catch(e){}
+  cacheColores.set(src,out);return out;
+}
+const hex=rgb=>'#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');
+async function mezcla(srcs,n=5){
+  const todos=(await Promise.all(srcs.map(s=>colores(s)))).flat().sort((a,b)=>b.peso-a.peso),out=[];
+  for(const c of todos){const y=out.find(o=>Math.hypot(o.rgb[0]-c.rgb[0],o.rgb[1]-c.rgb[1],o.rgb[2]-c.rgb[2])<=60);y?y.peso+=c.peso:out.push({...c})}
+  const l=out.sort((a,b)=>b.peso-a.peso).slice(0,n),t=l.reduce((a,c)=>a+c.peso,0);
+  return l.map(c=>({rgb:c.rgb,peso:c.peso/t}));
+}
+function franja(srcs){
+  const b=el('div',{className:'x-franja',role:'img',ariaLabel:'Paleta de colores'});
+  mezcla(srcs).then(l=>b.replaceChildren(...l.map(c=>{const i=el('i',{title:hex(c.rgb)});i.style.background=hex(c.rgb);i.style.flexGrow=Math.max(.08,c.peso);return i})));
+  return b;
+}
+
+/* ---------- 1 · muro discográfico ---------- */
+const muroOp={desc:false,tipo:'',anio:'',era:'',destacar:true,textos:false,zoom:1,agrupar:''};
+const etiquetaTipo=r=>r.type==='Album'?'Álbum':r.type;
+const publicables=()=>titulados().filter(r=>yaPasado(r.date)).sort(porLanzamiento);
+function muroLista(){
+  const l=publicables().filter(r=>r.cover&&(!muroOp.tipo||r.type===muroOp.tipo)&&(!muroOp.anio||anioDe(r)===muroOp.anio)&&(!muroOp.era||(eraDeLanz(r)||{}).id===muroOp.era));
+  return muroOp.desc?l.reverse():l;
+}
+const grupoMuro=r=>muroOp.agrupar==='anio'?anioDe(r)||'Sin fecha':muroOp.agrupar==='era'?(eraDeLanz(r)||{}).nombre||'Sin era':'';
+const gruposMuro=()=>{const m=new Map();muroLista().forEach(r=>{const k=grupoMuro(r);(m.get(k)||m.set(k,[]).get(k)).push(r)});return m};
+/* el lado más grande con el que caben todas las portadas en la pantalla */
+function ladoQueCabe(n,extra,w,h){
+  let a=24,b=Math.max(24,Math.min(w,h));
+  while(b-a>1){const m=(a+b)>>1,cols=Math.max(1,Math.floor(w/m)),celdas=n+extra;Math.ceil(celdas/cols)*m<=h?a=m:b=m}
+  return a;
+}
+async function descargarMuro(){
+  const grupos=[...gruposMuro()],todas=grupos.flatMap(g=>g[1]);if(!todas.length)return;
+  const cols=Math.max(1,Math.ceil(Math.sqrt(todas.length*16/9))),lado=Math.min(600,Math.floor(7200/cols)),banda=muroOp.agrupar?Math.round(lado*.3):0,pie=muroOp.textos?Math.round(lado*.18):0;
+  const alto=grupos.reduce((a,[,l])=>a+banda+Math.ceil(l.length/cols)*(lado+pie),0);
+  const k=Math.min(1,Math.sqrt(36e6/(cols*lado*alto)));
+  const c=el('canvas',{width:Math.round(cols*lado*k),height:Math.round(alto*k)}),x=c.getContext('2d');x.scale(k,k);x.fillStyle='#000';x.fillRect(0,0,cols*lado,alto);
+  let y=0;
+  for(const [nombre,l] of grupos){
+    if(banda){x.fillStyle='#fff';x.font=`bold ${banda*.5}px sans-serif`;x.textBaseline='middle';x.fillText(nombre,lado*.1,y+banda/2);y+=banda}
+    for(let i=0;i<l.length;i++){
+      const img=new Image();img.src=l[i].cover;await img.decode().catch(()=>{});
+      const px=i%cols*lado,py=y+Math.floor(i/cols)*(lado+pie),s=Math.min(img.width,img.height);
+      if(s)x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,px,py,lado,lado);
+      if(pie){x.fillStyle='#fff';x.font=`${pie*.34}px sans-serif`;x.textBaseline='top';x.fillText(l[i].title||etiquetaTipo(l[i]),px+8,py+lado+pie*.1,lado-16);x.fillStyle='#999';x.fillText(fecha(l[i].date,true)||'',px+8,py+lado+pie*.52,lado-16)}
+    }
+    y+=Math.ceil(l.length/cols)*(lado+pie);
+  }
+  c.toBlob(b=>{if(!b)return avisar('El mosaico es demasiado grande para este dispositivo.');const a=el('a',{href:URL.createObjectURL(b),download:`mosaico-${llana(artista()).replace(/\s+/g,'-')}.png`});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)},'image/png');
+}
+function abrirMuro(){
+  const x=escenario('x-muro','Muro discográfico');
+  const limpiar=el('button',{className:'x-volver',textContent:'Mostrar controles',onclick:()=>{x.d.classList.remove('limpio');pinta()}});
+  x.d.append(limpiar);
+  const pinta=()=>{
+    const l=muroLista(),grupos=gruposMuro();
+    const anios=[...new Set(publicables().map(anioDe).filter(Boolean))];
+    x.herr.replaceChildren(
+      xbot(muroOp.desc?'Más nuevo primero':'Más antiguo primero',()=>{muroOp.desc=!muroOp.desc;pinta()}),
+      xsel([['','Todos los tipos'],['Album','Álbumes'],['EP','EPs'],['Single','Singles']],muroOp.tipo,v=>{muroOp.tipo=v;pinta()},'Tipo de lanzamiento'),
+      xsel([['','Todos los años'],...anios.map(a=>[a,a])],muroOp.anio,v=>{muroOp.anio=v;pinta()},'Año'),
+      erasOrden().length?xsel([['','Todas las eras'],...erasOrden().map(e=>[e.id,e.nombre])],muroOp.era,v=>{muroOp.era=v;pinta()},'Era'):'',
+      xsel([['','Sin separar'],['anio','Comparar años'],...(erasOrden().length?[['era','Comparar eras']]:[])],muroOp.agrupar,v=>{muroOp.agrupar=v;pinta()},'Comparación'),
+      xbot('Destacar álbumes y EP',()=>{muroOp.destacar=!muroOp.destacar;pinta()},muroOp.destacar),
+      xbot('Títulos y fechas',()=>{muroOp.textos=!muroOp.textos;pinta()},muroOp.textos),
+      el('label',{},'Tamaño',el('input',{type:'range',min:.5,max:4,step:.1,value:muroOp.zoom,ariaLabel:'Tamaño de las portadas',oninput(){muroOp.zoom=+this.value;medir_()}})),
+      xbot('Modo limpio',()=>{x.d.classList.add('limpio');medir_()}),xbot('Descargar imagen',descargarMuro));
+    x.cuerpo.replaceChildren(...(l.length?[...grupos].map(([n,g])=>el('div',{className:'x-grupo'},n?el('h3',{textContent:n}):'',el('div',{className:'x-pared'+(muroOp.textos?' textos':'')},...g.map(r=>{
+      const t=r.title||etiquetaTipo(r);
+      return el('button',{className:muroOp.destacar&&r.type!=='Single'?'gr':'',ariaLabel:'Ver '+t,title:t,onclick:()=>fichaLanzamiento(r)},perezosa(r.cover,'Portada de '+t),el('span',{},el('b',{textContent:t}),el('small',{textContent:fecha(r.date,true)||''})));
+    })))):[vacioTxt('No hay portadas con esos filtros.')]));
+    medir_();
+  };
+  const medir_=()=>requestAnimationFrame(()=>{
+    const grupos=gruposMuro(),n=muroLista().length,extra=muroOp.destacar?muroLista().filter(r=>r.type!=='Single').length*3:0;
+    const w=x.cuerpo.clientWidth||innerWidth,h=(x.cuerpo.clientHeight||innerHeight)-(muroOp.agrupar?grupos.size*44:0);
+    const lado=Math.max(muroOp.textos?110:muroOp.agrupar?56:32,ladoQueCabe(n,extra+(grupos.size-1)*3,w,h));
+    x.cuerpo.style.setProperty('--lado',Math.min(w,Math.floor(lado*muroOp.zoom))+'px');
+  });
+  const alGirar=()=>x.d.isConnected?medir_():removeEventListener('resize',alGirar);
+  addEventListener('resize',alGirar);
+  pinta();
+}
+
+/* ---------- 2 · evolución estética ---------- */
+const momentosEsteticos=()=>{
+  const rel=publicables().filter(r=>r.cover);
+  const anios=[...new Set(rel.map(anioDe).filter(Boolean))];
+  return [...erasOrden().map(e=>({id:'e:'+e.id,n:'Era · '+e.nombre,rel:rel.filter(r=>eraDeLanz(r)===e),dentro:f=>eraDe(f.fecha)===e,era:e})),
+    ...anios.map(a=>({id:'a:'+a,n:'Año '+a,rel:rel.filter(r=>anioDe(r)===a),dentro:f=>String(f.fecha||'').startsWith(a)})),
+    ...rel.map(r=>({id:r.id,n:(r.title||etiquetaTipo(r))+(anioDe(r)?' ('+anioDe(r)+')':''),rel:[r],dentro:f=>f.ref===r.id||(esISO(f.fecha)&&esISO(r.date)&&Math.abs(diasEntre(r.date,f.fecha))<=30)}))].filter(m=>m.rel.length||fotos(m.dentro).length);
+};
+const BLOQUES_ESTETICA=[['Logotipos',['Logotipo']],['Tipografías',['Tipografía']],['Vestuario, peinado e imagen pública',['Vestuario y peinado','Imagen pública','Aparición pública','Gala']],['Sesiones fotográficas',['Sesión de fotos','Estudio']],['Fotografías promocionales',['Promocional']]];
+const bloquesDe=l=>BLOQUES_ESTETICA.map(([n,t])=>[n,l.filter(f=>f.img&&t.includes(f.tipo))]).filter(b=>b[1].length);
+function columnaEstetica(m){
+  const l=fotos(m.dentro);
+  return el('div',{className:'x-col'},el('h3',{textContent:m.n}),franja(m.rel.map(r=>r.cover)),
+    mosaicoX(m.rel.map(r=>({img:r.cover,pie:r.title||etiquetaTipo(r),ver:()=>fichaLanzamiento(r)})),'chico'),
+    m.era&&m.era.estetica?el('div',{},...parrafos(m.era.estetica)):'',
+    ...bloquesDe(l).flatMap(([n,f])=>[el('h4',{textContent:n}),mosaicoFotos(f,'chico')]));
+}
+let cmpA='',cmpB='';
+function abrirEvolucion(){
+  const x=escenario('x-evo','Evolución estética');
+  let modo='todo';
+  const pinta=()=>{
+    const ms=momentosEsteticos(),rel=publicables().filter(r=>r.cover);
+    const extremos_=ms.filter(m=>m.id.startsWith(erasOrden().length>1?'e:':'a:'));
+    const ext=extremos_.length>1?extremos_:ms.filter(m=>m.rel.length===1&&!m.id.includes(':'));
+    x.herr.replaceChildren(xbot('Evolución completa',()=>{modo='todo';pinta()},modo==='todo'),xbot('Comparar dos momentos',()=>{modo='cmp';pinta()},modo==='cmp'),
+      ext.length>1?xbot('Primera frente a última etapa',()=>{modo='cmp';cmpA=ext[0].id;cmpB=ext.at(-1).id;pinta()}):'');
+    if(!ms.length)return x.cuerpo.replaceChildren(vacioTxt('Hacen falta portadas o fotografías con fecha.'));
+    if(modo==='cmp'){
+      const a=ms.find(m=>m.id===cmpA)||ms[0],b=ms.find(m=>m.id===cmpB)||ms.at(-1),ops=ms.map(m=>[m.id,m.n]);
+      x.cuerpo.replaceChildren(el('div',{className:'x-dos'},el('div',{},xsel(ops,a.id,v=>{cmpA=v;pinta()},'Primer momento'),columnaEstetica(a)),el('div',{},xsel(ops,b.id,v=>{cmpB=v;pinta()},'Segundo momento'),columnaEstetica(b))));
+    }else{
+      const anios=[...new Set(rel.map(anioDe).filter(Boolean))],eras=erasOrden().map(e=>[e.nombre,rel.filter(r=>eraDeLanz(r)===e),e]).filter(g=>g[1].length);
+      const paletas=(t,l)=>l.length>1?seccion(t,...l.map(([n,rs])=>el('div',{className:'x-fila'},el('span',{textContent:n}),franja(rs.map(r=>r.cover))))):'';
+      const usadas=new Set();
+      const etapas=(eras.length?eras.map(([n,rs,e])=>({n,rs,e,f:fotos(f=>eraDe(f.fecha)===e)})):anios.map(a=>({n:a,rs:rel.filter(r=>anioDe(r)===a),f:fotos(f=>String(f.fecha).startsWith(a))})));
+      const sueltos=rel.filter(r=>!etapas.some(e=>e.rs.includes(r)));if(sueltos.length)etapas.push({n:'Otros lanzamientos',rs:sueltos,f:[]});
+      x.cuerpo.replaceChildren(...etapas.map(et=>{
+        et.f.forEach(f=>usadas.add(f));
+        const s=el('section',{className:'x-etapa rev'},el('h2',{textContent:et.n}),franja(et.rs.map(r=>r.cover)),et.e?el('div',{},...parrafos(et.e.estetica)):'',
+          el('div',{className:'x-linea'},...et.rs.map(r=>el('figure',{},el('button',{ariaLabel:'Ver '+(r.title||r.type),onclick:()=>fichaLanzamiento(r)},perezosa(r.cover,'')),el('figcaption',{},el('b',{textContent:r.title||etiquetaTipo(r)}),el('small',{textContent:fecha(r.date,true)||''})),franja([r.cover])))),
+          ...bloquesDe(et.f).flatMap(([n,f])=>[el('h4',{textContent:n}),mosaicoFotos(f,'chico')]));
+        if(et.e)s.style.setProperty('--tono',et.e.color);else mezcla(et.rs.map(r=>r.cover),1).then(c=>c[0]&&s.style.setProperty('--tono',hex(c[0].rgb)));
+        return s;
+      }),paletas('Paletas por año',anios.map(a=>[a,rel.filter(r=>anioDe(r)===a)])),paletas('Paletas por era',eras));
+      const resto=fotos(f=>!usadas.has(f));
+      bloquesDe(resto).forEach(([n,f])=>x.cuerpo.append(seccion(n+' · fuera de las etapas',mosaicoFotos(f,'chico'))));
+      x.aparecer();
+    }
+  };
+  pinta();
+}
+/* ---------- 3 · museo virtual ---------- */
+const premiados=()=>premiosDe().filter(n=>n.res==='Ganado'&&(!n.year||n.year<=S.hoy.slice(0,4))).sort((a,b)=>(a.year||'').localeCompare(b.year||'')||a.gala.localeCompare(b.gala));
+const certsHoy=()=>vigentes().filter(c=>c.ref&&(!c.year||c.year<=S.hoy.slice(0,4)));
+const conciertosHechos=()=>[...girasOrden(),...festivales()].flatMap(g=>hechos(g).map(f=>({g,f})));
+const docusHoy=()=>docus().filter(d=>yaPasado(d.fecha));
+const salas=()=>[
+  ['discos','Sala de discografía',publicables().length,()=>mosaicoX(publicables().map(r=>({img:r.cover,pie:`${r.title||etiquetaTipo(r)}${anioDe(r)?' · '+anioDe(r):''}`,ver:()=>fichaLanzamiento(r)})),'vinilos')],
+  ['fotos','Fotografías y sesiones',fotos(f=>f.img&&!['Logotipo','Tipografía','Vídeo'].includes(f.tipo)).length,()=>mosaicoFotos(fotos(f=>f.img&&!['Logotipo','Tipografía','Vídeo'].includes(f.tipo)),'polaroid')],
+  ['videos','Sala de videoclips',videos().length,()=>el('div',{className:'x-videos'},...videos().map(videoCard))],
+  ['directo','Conciertos y giras',[...girasOrden(),...festivales()].filter(g=>hechos(g).length).length,()=>el('div',{},el('div',{className:'x-carteles'},...[...girasOrden(),...festivales()].filter(g=>hechos(g).length).map(g=>el('button',{onclick:()=>abrirGira(g)},g.cover?perezosa(g.cover,''):el('span',{textContent:g.nombre}),el('b',{textContent:g.nombre||'Gira'}),el('small',{textContent:plural(hechos(g).length,'concierto','conciertos')})))),mosaicoFotos(fotos(f=>['Concierto','Actuación','Escenario'].includes(f.tipo)),'polaroid'))],
+  ['premios','Sala de premios',premiados().length,()=>vitrinaPremios(premiados())],
+  ['certs','Sala de certificaciones',certsHoy().length,()=>vitrinaCerts(certsHoy())],
+  ['docus','Sala de documentales',docusHoy().length,()=>el('div',{className:'x-carteles'},...docusHoy().map(d=>el('button',{onclick:()=>fichaDocu(d)},d.poster?perezosa(d.poster,''):el('span',{textContent:tituloDocu(d)}),el('b',{textContent:tituloDocu(d)}),el('small',{textContent:d.plataforma||'Documental'}))))],
+  ['inedito','Material inédito',S.inedito.filter(i=>i.titulo||i.img).length,()=>el('div',{className:'x-inedito'},...S.inedito.filter(i=>i.titulo||i.img).map(i=>el('article',{},i.img?el('button',{ariaLabel:'Ampliar '+i.titulo,onclick:()=>ampliar([{img:i.img,pie:i.titulo}],0)},perezosa(i.img,'')):'',el('h4',{textContent:i.titulo}),el('small',{textContent:i.tipo}),...parrafos(i.texto))))]
+].filter(s=>s[2]);
+const imagenSala=k=>{const p=publicables().filter(r=>r.cover),g=[...girasOrden(),...festivales()].find(x=>x.cover),d=docusHoy().find(x=>x.banner||x.poster),i=S.inedito.find(x=>x.img);
+  return {discos:(p.at(-1)||{}).cover,fotos:(fotos(f=>f.img).at(-1)||{}).img,videos:(p[0]||{}).cover,directo:(g||{}).cover||(fotos(f=>f.tipo==='Concierto'&&f.img)[0]||{}).img,premios:(p[Math.floor(p.length/2)]||{}).cover,certs:(p[1]||p[0]||{}).cover,docus:d&&(d.banner||d.poster),inedito:(i||{}).img}[k]||''};
+const conFondo=(n,src)=>{if(src)n.style.setProperty('--img',`url("${encodeURI(src)}")`);return n};
+function abrirMuseo(){
+  const x=escenario('x-museo','Museo de '+artista());
+  const entrada=()=>{
+    x.d.dataset.sala='';x.herr.replaceChildren();
+    x.cuerpo.replaceChildren(el('h2',{textContent:'Elige una sala'}),el('div',{className:'x-puertas'},...salas().map(([k,n,c])=>conFondo(el('button',{className:'puerta s-'+k,onclick:()=>ver(k)},el('b',{textContent:n}),el('small',{textContent:plural(c,'pieza','piezas')})),imagenSala(k)))));
+    x.cuerpo.scrollTop=0;
+  };
+  const ver=k=>{
+    const l=salas(),i=l.findIndex(s=>s[0]===k),[,n,,pinta]=l[i];
+    x.d.dataset.sala=k;
+    x.herr.replaceChildren(xbot('Plano del museo',entrada),xsel(l.map(s=>[s[0],s[1]]),k,ver,'Ir a otra sala'),l.length>1?xbot('Siguiente sala →',()=>ver(l[(i+1)%l.length][0])):'');
+    x.cuerpo.replaceChildren(el('div',{className:'x-sala'},el('h2',{textContent:n}),pinta()));x.cuerpo.scrollTop=0;
+  };
+  entrada();
+}
+
+/* ---------- 4 · álbumes y EP ---------- */
+const proyectos=()=>publicables().filter(r=>r.type!=='Single');
+const idsDe=r=>[r.id,...pistas(r).map(t=>t.id)];
+function singlesPrevios(r){
+  const t=new Set(pistas(r));
+  return titulados().filter(s=>s.type==='Single'&&esISO(s.date)&&(!esISO(r.date)||s.date<=r.date)&&yaPasado(s.date)&&pistas(s).some(c=>t.has(c))).sort(porLanzamiento);
+}
+const evolucionDe=temas=>guardados().map(d=>[d,temas.reduce((a,t)=>a+numero(((S.historial[d].songs||{})[t.id]||[])[0]),0)]).filter(p=>p[1]);
+const girasDeDisco=r=>[...girasOrden(),...festivales()].filter(g=>g.disco===r.id);
+function abrirAlbum(r){
+  const t=pistas(r),titulo=r.title||etiquetaTipo(r),ids=idsDe(r),x=escenario('x-album',titulo);
+  mezcla(r.cover?[r.cover]:[],3).then(c=>{if(c[0]){x.d.style.setProperty('--tono',hex(c[0].rgb));x.d.style.setProperty('--tono2',hex((c[1]||c[0]).rgb))}});
+  const era=eraDeLanz(r);
+  const portada=conFondo(el('section',{className:'x-entrada'},r.cover?el('button',{ariaLabel:'Ampliar portada',onclick:()=>ampliar([{img:r.cover,pie:titulo}],0)},el('img',{src:r.cover,alt:'Portada de '+titulo})):'',
+    el('small',{textContent:`${etiquetaTipo(r)} de ${artista()}${esISO(r.date)?' · '+fecha(r.date,true):''}`}),el('h2',{textContent:titulo}),
+    el('button',{className:'x-pasar',textContent:'Abrir el libreto ↓',onclick(){x.cuerpo.children[1]?.scrollIntoView({behavior:animado()?'smooth':'auto'})}})),r.cover);
+  const detalle=el('div',{className:'x-detalle'});
+  const lista_=el('ol',{className:'x-tracks'},...t.map((c,i)=>el('li',{},el('button',{onclick(){
+    lista_.querySelectorAll('button').forEach(b=>b.ariaCurrent='false');this.ariaCurrent='true';
+    detalle.replaceChildren(el('h4',{textContent:c.name}),cifrasX([[c.streams||'0','streams'],[c.views||'—','views'],[c.dur||'—','duración']]),
+      ...((S.detras[c.id]||'').trim()?parrafos(S.detras[c.id]):[el('p',{className:'x-mut',textContent:'Sin explicación escrita todavía.'})]),
+      S.colabs[c.id]?el('p',{textContent:'Con '+S.colabs[c.id]}):'',esEnlace(c.video)?videoCard({url:c.video,titulo:c.name,sub:'Videoclip'}):'',el('button',{className:'x-pasar',textContent:'Ficha de la canción',onclick:()=>fichaCancion(c)}));
+  }},el('i',{textContent:i+1}),el('span',{textContent:c.name}),el('em',{textContent:c.streams||'0'})))));
+  const previos=singlesPrevios(r),alt=fotosDe(r.id,['Portada alternativa']),promo=fotos(f=>f.ref===r.id&&f.tipo!=='Portada alternativa'&&f.img),vids=videos().filter(v=>ids.includes(v.ref)||t.some(c=>c.video===v.url));
+  const ine=S.inedito.filter(i=>i.ref===r.id||ids.includes(i.ref));
+  const pr=premiosDe(...ids).filter(n=>n.res==='Ganado'),ce=certsHoy().filter(c=>ids.includes(c.ref)),no=premiosDe(...ids).filter(n=>n.res!=='Ganado');
+  const evo=evolucionDe(t),pu=pubActual(r.id),cr=notaMedia(criticas(r)),li=listasDe(...ids),giras=girasDeDisco(r),ac=actPublicas(...t.map(c=>c.id));
+  const dos=(a,b)=>(b||'').trim()?seccion(a,...parrafos(b)):'';
+  x.cuerpo.append(...[portada,
+    dos('Concepto artístico',[r.concepto,era&&era.estetica].filter(Boolean).join('\n')),
+    seccion('Historia y proceso creativo',...((r.historia||'').trim()?parrafos(r.historia):[el('p',{textContent:historiaDe(r)})])),
+    t.length?seccion('Canciones',el('div',{className:'x-libreto'},lista_,detalle)):'',
+    previos.length?seccion('Los adelantos',mosaicoX(previos.map(s=>({img:s.cover,pie:`${s.title} · ${fecha(s.date,true)}`,ver:()=>fichaLanzamiento(s)})),'chico')):'',
+    alt.length?seccion('Portadas alternativas',mosaicoFotos(alt,'chico')):'',promo.length?seccion('Fotografías',mosaicoFotos(promo,'polaroid')):'',
+    vids.length?seccion('Videoclips y vídeos',el('div',{className:'x-videos'},...vids.map(videoCard))):'',
+    ine.length?seccion('Material inédito',el('div',{className:'x-inedito'},...ine.map(i=>el('article',{},i.img?perezosa(i.img,''):'',el('h4',{textContent:i.titulo}),el('small',{textContent:i.tipo}),...parrafos(i.texto))))):'',
+    criticas(r).length||pu?seccion('La recepción',cifrasX([[cr===null?null:dosDec(cr),'crítica sobre 10'],[pu?dosDec(pu.nota):null,'público sobre 10'],[pu&&pu.num?miles(pu.num):null,'valoraciones']]),el('div',{className:'x-criticas'},...criticas(r).map(critica))):'',
+    pr.length||ce.length||no.length?seccion('Premios y certificaciones',pr.length?vitrinaPremios(pr):'',ce.length?vitrinaCerts(ce):'',no.length?el('ul',{},...no.map(n=>el('li',{textContent:`${n.res==='Pendiente'?'Nominado':'Estuvo nominado'} en ${n.gala}${n.year?' '+n.year:''}: ${n.cat||'sin categoría'} (${obraDe(n)})`}))):''):'',
+    seccion('Recorrido comercial',cifrasX([[corto(suma(t,'streams')),'streams hoy'],[corto(suma(t,'views')),'views']]),evo.length>1?el('div',{className:'x-graf'},serie(evo,'Streams del proyecto')):'',li.length?el('div',{className:'x-tabla'},tablaListas(li,true)):''),
+    giras.length||ac.length?seccion('En directo',el('div',{className:'x-carteles'},...giras.map(g=>el('button',{onclick:()=>abrirGira(g)},g.cover?perezosa(g.cover,''):el('span',{textContent:g.nombre}),el('b',{textContent:g.nombre||'Gira'})))),ac.length?el('div',{className:'x-tabla'},tablaAct(ac)):''):''].filter(Boolean));
+  x.aparecer();
+}
+function elegir(clase,titulo,lista_,imagen,nombre,sub,abrir){
+  const x=escenario('x-elegir '+clase,titulo);
+  x.cuerpo.append(el('h2',{textContent:titulo}),el('div',{className:'x-carteles grandes'},...lista_.map(o=>el('button',{onclick:()=>abrir(o)},imagen(o)?perezosa(imagen(o),''):el('span',{textContent:nombre(o)}),el('b',{textContent:nombre(o)}),el('small',{textContent:sub(o)})))));
+}
+const abrirAlbumes=()=>elegir('','Álbumes y EP',proyectos(),r=>r.cover,r=>r.title||etiquetaTipo(r),r=>`${etiquetaTipo(r)}${anioDe(r)?' · '+anioDe(r):''}`,abrirAlbum);
+
+/* ---------- 5 · giras ---------- */
+const directoVisible=()=>[...girasOrden(),...festivales()].filter(g=>conciertos(g).length);
+const imagenGira=g=>g.cover||(fotosDe(g.id)[0]||{}).img||'';
+const abrirEnDirecto=()=>elegir('','En directo',directoVisible(),imagenGira,g=>g.nombre||(g.tipo==='gira'?'Gira':'Festival'),g=>`${g.tipo==='gira'?'Gira':'Festival'} · ${plural(conciertos(g).length,'fecha','fechas')}`,abrirGira);
+const FOTOS_GIRA=[['El escenario',['Escenario']],['El vestuario',['Vestuario y peinado']],['Ciudades y recintos',['Ciudad o recinto']],['Las actuaciones',['Actuación','Concierto']],['Carteles de cada ciudad',['Cartel de ciudad']],['Entradas y promoción',['Entradas y promoción']]];
+const refsGira=g=>[g.id,...g.fechas.map(f=>f.id)];
+function abrirConcierto(g,f){
+  const c=cuentas(f),x=escenario('x-gira x-conc',sitio(f));
+  const ft=fotos(o=>o.ref===f.id),setl=(f.setlist||'').split('\n').map(v=>v.trim()).filter(Boolean);
+  const vids=videos().filter(v=>v.ref===f.id);
+  x.cuerpo.append(conFondo(el('section',{className:'x-entrada corta'},el('small',{textContent:`${g.nombre||'Gira'} · ${cuandoTxt(f)}`}),el('h2',{textContent:sitio(f)}),soldOut(g,f)?el('strong',{className:'x-so',textContent:soldOut(g,f)}):''),(ft.find(o=>o.img)||{}).img||g.cover),
+    cifrasX([[miles(c.asistencia),'asistentes'],[c.ocupacion===null?null:ocup(c.ocupacion),'ocupación'],[euros(c.bruta),'recaudación'],[euros(c.neto),c.parcial?'beneficio (parcial)':'beneficio'],[f.dur?f.dur+' min':null,'duración']]),
+    ...[f.teloneros?seccion('Teloneros',el('p',{textContent:f.teloneros})):'',f.invitados?seccion('Invitados',el('p',{textContent:f.invitados})):'',setl.length?seccion('Setlist',el('ol',{className:'x-setl'},...setl.map(n=>{const t=canciones().find(c=>llana(c.name)===llana(n));return el('li',{},t?enlace(n,()=>fichaCancion(t)):n)}))):'',
+      ft.length?seccion('Imágenes',mosaicoFotos(ft,'polaroid')):'',vids.length?seccion('Vídeos',el('div',{className:'x-videos'},...vids.map(videoCard))):''].filter(Boolean),
+    el('div',{className:'x-herr centro'},xbot('Ficha completa',()=>fichaConcierto(g,f))));
+}
+function mapaAnimado(g){
+  const m=mapaGira(g),linea=m.querySelector('polyline');
+  if(linea&&animado()){
+    const p=linea.getAttribute('points').split(' ').map(v=>v.split(',').map(Number));
+    const largo=p.slice(1).reduce((a,q,i)=>a+Math.hypot(q[0]-p[i][0],q[1]-p[i][1]),0);
+    linea.removeAttribute('stroke-dasharray');linea.style.setProperty('--largo',largo);linea.classList.add('trazo');
+  }
+  return m;
+}
+function abrirGira(g){
+  const x=escenario('x-gira',g.nombre||'Gira'),todos=conciertos(g),hec=hechos(g),t=cuentasGira(g),refs=refsGira(g);
+  if(g.cover)mezcla([g.cover],2).then(c=>c[0]&&x.d.style.setProperty('--tono',hex(c[0].rgb)));
+  const tarj=f=>{const c=cuentas(f);return el('button',{className:'x-fecha'+(anunciado(f)?' futura':''),onclick:()=>abrirConcierto(g,f)},el('small',{textContent:cuandoTxt(f)}),el('b',{textContent:sitio(f)}),el('span',{textContent:[c.asistencia===null?'':miles(c.asistencia)+' asistentes',soldOut(g,f),anunciado(f)?'por celebrar':''].filter(Boolean).join(' · ')}))};
+  const etapas=[...new Set(todos.map(continenteDe))];
+  const veces=new Map();hec.forEach(f=>(f.setlist||'').split('\n').map(v=>v.trim()).filter(Boolean).forEach(v=>veces.set(v,(veces.get(v)||0)+1)));
+  const nombres=k=>[...new Set(todos.flatMap(f=>String(f[k]||'').split(/[,;\n]+/).map(v=>v.trim()).filter(Boolean)))];
+  const sold=hec.filter(f=>soldOut(g,f)),rec=definirRecords().filter(r=>{const q=r.h.at(-1).quien;return g.nombre&&(q===g.nombre||q.startsWith(g.nombre+' · '))});
+  let acumulado=0;const subida=hec.filter(f=>esISO(f.fecha)&&cuentas(f).asistencia!==null).map(f=>[f.fecha,acumulado+=cuentas(f).asistencia]);
+  const ultimo=hec.at(-1),terminada=hec.length&&hec.length===todos.length;
+  const vids=videos().filter(v=>refs.includes(v.ref));
+  const usadas=new Set();
+  const bloques=FOTOS_GIRA.map(([n,tipos])=>{const l=fotos(f=>refs.includes(f.ref)&&tipos.includes(f.tipo)&&f.img);l.forEach(f=>usadas.add(f));return l.length?seccion(n,mosaicoFotos(l,'polaroid')):''});
+  const otras_=fotos(f=>refs.includes(f.ref)&&!usadas.has(f)&&f.img);
+  x.cuerpo.append(...[conFondo(el('section',{className:'x-entrada'},g.cover?el('button',{ariaLabel:'Ampliar cartel',onclick:()=>ampliar([{img:g.cover,pie:g.nombre}],0)},el('img',{src:g.cover,alt:'Cartel de '+g.nombre})):'',el('small',{textContent:g.tipo==='gira'?'Gira':'Festival'}),el('h2',{textContent:g.nombre||'Gira'}),el('p',{textContent:resumenDirecto(g)})),imagenGira(g)),
+    seccion('El recorrido',mapaAnimado(g)),
+    ...etapas.map(e=>seccion(etapas.length>1||e!=='Sin ubicar'?e:'Las fechas',el('div',{className:'x-fechas'},...todos.filter(f=>continenteDe(f)===e).map(tarj)))),
+    veces.size?seccion('Setlist',el('ol',{className:'x-setl'},...[...veces].sort((a,b)=>b[1]-a[1]).map(([n,v])=>{const c=canciones().find(c=>llana(c.name)===llana(n));return el('li',{},c?enlace(n,()=>fichaCancion(c)):n,el('em',{textContent:` · ${v} de ${hec.length}`}))}))):'',
+    nombres('teloneros').length?seccion('Teloneros',el('p',{className:'x-nombres',textContent:nombres('teloneros').join(' · ')})):'',
+    nombres('invitados').length?seccion('Invitados especiales',el('p',{className:'x-nombres',textContent:nombres('invitados').join(' · ')})):'',
+    ...bloques,otras_.length?seccion('Más imágenes',mosaicoFotos(otras_,'polaroid')):'',
+    vids.length?seccion('Vídeos',el('div',{className:'x-videos'},...vids.map(videoCard))):'',
+    subida.length>1?seccion('Público acumulado',el('div',{className:'x-graf'},serie(subida,'Asistentes',miles))):'',
+    sold.length?seccion('Entradas agotadas',el('div',{className:'x-fechas'},...sold.map(tarj))):'',
+    rec.length?seccion('Récords que conserva',el('ul',{},...rec.map(r=>el('li',{textContent:`${r.nombre}: ${r.h.at(-1).est?'≈ ':''}${r.h.at(-1).valor}`})))):'',
+    ultimo?seccion(terminada?'El último concierto':'El concierto más reciente',conFondo(el('button',{className:'x-final',onclick:()=>abrirConcierto(g,ultimo)},el('small',{textContent:cuandoTxt(ultimo)}),el('b',{textContent:sitio(ultimo)})),(fotosDe(ultimo.id)[0]||{}).img||g.cover)):'',
+    hec.length?seccion(terminada?'Balance final':'Balance hasta hoy',cifrasX([[String(t.n),'conciertos'],[miles(t.asistencia),'asistentes'],[t.ocupacion===null?null:ocup(t.ocupacion),'ocupación'],[String(sold.length),'agotados'],[euros(t.bruta),'recaudación'],[euros(t.gastos),'gastos'],[euros(t.neto),t.parcial?'beneficio (parcial)':'beneficio neto']]),
+      cifrasX([[veces.size?String(veces.size):null,'canciones distintas'],[nombres('invitados').length?String(nombres('invitados').length):null,'invitados'],[String(new Set(hec.map(f=>llana(f.ciudad||'')).filter(Boolean)).size),'ciudades']])):''].filter(Boolean));
+  x.aparecer();
+}
+
+/* ---------- 6 · vitrina ---------- */
+const claveTrofeo=(gala,anio)=>llana(gala)+(anio?'|'+anio:'');
+const bibliotecas=()=>[S.trofeos||{},...otras().map(c=>c.datos.trofeos||{})];
+function trofeoDe(gala,anio){
+  for(const k of [claveTrofeo(gala,anio),claveTrofeo(gala)])for(const b of bibliotecas())if(b[k])return b[k];
+  return '';
+}
+/* la biblioteca se escribe en todas las carreras para que no se pierda con ninguna */
+function ponerTrofeo(k,img){
+  [S,...otras().map(c=>c.datos)].forEach(d=>{d.trofeos=d.trofeos||{};img?d.trofeos[k]=img:delete d.trofeos[k]});
+  guardarCopias();
+}
+const SVG_COPA='<path d="M30 10h40v22c0 16-9 26-20 26S30 48 30 32z"/><path d="M30 16H16c0 16 7 22 17 22M70 16h14c0 16-7 22-17 22" style="fill:none" stroke-width="5"/><path d="M45 57h10v14H45zM32 71h36v8H32zM26 81h48v12H26z"/>';
+const SVG_ESTRELLA='<path d="M50 6l10 24 26 2-20 17 6 26-22-14-22 14 6-26-20-17 26-2z"/><path d="M45 66h10v12H45zM26 80h48v13H26z"/>';
+const SVG_ORBE='<circle cx="50" cy="34" r="26"/><ellipse cx="50" cy="34" rx="36" ry="9" style="fill:none" stroke-width="4"/><path d="M45 60h10v18H45zM30 80h40v13H30z"/>';
+function trofeoDibujado(gala){
+  const h=[...llana(gala)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7),forma=[SVG_COPA,SVG_ESTRELLA,SVG_ORBE][h%3],tono_=['#d9b45a','#c9c9d1','#c98a5a'][(h>>3)%3];
+  const s=el('span',{className:'x-trofeo-gen'});s.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true" style="fill:${tono_};stroke:${tono_}">${forma}</svg>`;return s;
+}
+const imagenTrofeo=n=>{const i=trofeoDe(n.gala,n.year);return i?perezosa(i,'Trofeo de '+n.gala):trofeoDibujado(n.gala)};
+const clavePremio=n=>[llana(n.gala),n.year,llana(n.cat||''),n.ref||n.obra].join('|');
+const vistos_=()=>{try{return new Set(JSON.parse(localStorage.getItem('disco-trofeos-vistos')||'[]'))}catch(e){return new Set()}};
+function verTrofeo(n,todos){
+  ampliar(todos.map(p=>({nodo:()=>el('div',{className:'x-peana'},imagenTrofeo(p),el('h3',{textContent:p.gala}),el('p',{textContent:p.cat||'Premio'}),el('p',{textContent:[obraDe(p),fecha(S.premioFecha[clavePremio(p)],true)||p.year].filter(Boolean).join(' · ')})),pie:'',ver:p.ref&&p.ref!=='artista'?()=>abrirRef(p.ref):null})),todos.indexOf(n));
+}
+function vitrinaPremios(l){
+  const vistos=vistos_(),nuevos=new Set();
+  const out=el('div',{className:'x-vitrina'},...l.map(n=>{
+    const k=clavePremio(n),nuevo=!vistos.has(k);nuevos.add(k);
+    return el('button',{className:'x-premio'+(nuevo?' nuevo':''),onclick:()=>verTrofeo(n,l)},el('span',{className:'x-luzp'},imagenTrofeo(n)),el('b',{textContent:n.gala+(n.year?' '+n.year:'')}),el('small',{textContent:n.cat||'Premio'}),el('small',{textContent:obraDe(n)}));
+  }));
+  try{localStorage.setItem('disco-trofeos-vistos',JSON.stringify([...new Set([...vistos,...nuevos])].slice(-800)))}catch(e){}
+  return out;
+}
+const ORGANISMOS={'alemania':'BVMI','argentina':'CAPIF','australia':'ARIA','austria':'IFPI Austria','belgica':'BEA','brasil':'Pro-Música Brasil','canada':'Music Canada','chile':'IFPI Chile','dinamarca':'IFPI Danmark','espana':'PROMUSICAE','estados unidos':'RIAA','finlandia':'IFPI Finland','francia':'SNEP','grecia':'IFPI Greece','italia':'FIMI','japon':'RIAJ','mexico':'AMPROFON','noruega':'IFPI Norge','nueva zelanda':'RMNZ','paises bajos':'NVPI','polonia':'ZPAV','portugal':'AFP','reino unido':'BPI','suecia':'GLF','suiza':'IFPI Schweiz','hungria':'Mahasz','chequia':'IFPI ČR','colombia':'APDIF Colombia','peru':'UNIMPRO','venezuela':'APFV'};
+const organismo=c=>c.organismo||ORGANISMOS[llana(c.pais)]||'';
+function portadaCert(c){const r=lanzamiento(c.ref);if(r)return r.cover||'';const t=cancion(c.ref);return t?portadaDe(t):''}
+function placa(c){
+  const src=portadaCert(c),n=c.nivel==='Multiplatino'||c.mult>1?c.mult:1;
+  const disco=el('div',{className:'x-discoc n-'+c.nivel},src?perezosa(src,''):el('span'));
+  return el('div',{className:'x-placa'},disco,el('b',{textContent:nivelTxt(c)}),el('h4',{textContent:obraDe(c)}),el('p',{textContent:artista()}),
+    el('small',{textContent:[c.pais,organismo(c),c.unidades?c.unidades+' unidades':'',c.fechaDada?fecha(c.fechaDada,true):c.year].filter(Boolean).join(' · ')}),n>1?el('em',{textContent:'×'+n}):'',el('i',{textContent:'Recreación · no es un documento oficial'}));
+}
+const vitrinaCerts=l=>el('div',{className:'x-vitrina'},...l.map((c,i)=>el('button',{className:'x-marco',ariaLabel:`Ampliar ${nivelTxt(c)} de ${obraDe(c)} en ${c.pais}`,onclick:()=>ampliar(l.map(p=>({nodo:()=>placa(p),ver:()=>abrirRef(p.ref)})),i)},placa(c))));
+function abrirVitrina(){
+  const x=escenario('x-vit','Reconocimientos de '+artista());
+  let que=premiados().length?'premios':'certs',orden='anio';
+  const pinta=()=>{
+    const p=premiados(),c=certsHoy();
+    x.herr.replaceChildren(p.length?xbot(`Premios ${p.length}`,()=>{que='premios';pinta()},que==='premios'):'',c.length?xbot(`Certificaciones ${c.length}`,()=>{que='certs';pinta()},que==='certs'):'',
+      xsel(que==='premios'?[['anio','Por año'],['gala','Por ceremonia'],['cat','Por categoría'],['todo','Todos juntos']]:[['anio','Por año'],['pais','Por país'],['nivel','Por tipo'],['todo','Todas juntas']],orden,v=>{orden=v;pinta()},'Organizar'));
+    const l=que==='premios'?p:c,clave={anio:o=>o.year||'Sin año',gala:o=>o.gala,cat:o=>o.cat||'Sin categoría',pais:o=>o.pais,nivel:o=>o.nivel,todo:()=>''}[orden]||(()=>'');
+    const g=new Map();[...l].sort((a,b)=>String(clave(a)).localeCompare(String(clave(b)))).forEach(o=>(g.get(clave(o))||g.set(clave(o),[]).get(clave(o))).push(o));
+    x.cuerpo.replaceChildren(...(l.length?[...g].map(([n,v])=>seccion(n,que==='premios'?vitrinaPremios(v):vitrinaCerts(v))):[vacioTxt('Todavía no hay premios ganados ni certificaciones.')]));
+    x.aparecer();
+  };
+  pinta();
+}
+
+/* ---------- 7 · filmoteca y documental interactivo ---------- */
+const capitulos=()=>S.capitulos.filter(c=>c.titulo&&yaPasado(c.desde)).sort((a,b)=>(a.desde||'0').localeCompare(b.desde||'0'));
+const enTramo=(c,f)=>esISO(f)&&f<=S.hoy&&(!c.desde||f>=c.desde)&&(!c.hasta||f<=c.hasta);
+function cuerpoCapitulo(c){
+  const dentro=f=>enTramo(c,f),rel=publicables().filter(r=>dentro(r.date)),temas=[...new Set(rel.flatMap(pistas))];
+  const ft=fotos(f=>f.img&&dentro(f.fecha)&&!['Logotipo','Tipografía'].includes(f.tipo)),vids=videos().filter(v=>dentro(v.fecha));
+  const tit=noticias().filter(n=>dentro(n.fecha)&&(n.titular||'').trim()),dec=declaraciones().filter(n=>dentro(n.fecha));
+  const hitos=cronologia().filter(h=>h.f.length===10&&dentro(h.f)&&h.cat!=='Directo');
+  const pr=premiados().filter(n=>dentro(S.premioFecha[clavePremio(n)])||(!S.premioFecha[clavePremio(n)]&&c.desde&&n.year>=c.desde.slice(0,4)&&n.year<=(c.hasta||S.hoy).slice(0,4)));
+  const conc=conciertosHechos().filter(({f})=>dentro(f.fecha)),asis=sumaN(conc.map(x=>cuentas(x.f).asistencia));
+  const d=c.docu&&docus().find(x=>x.id===c.docu);
+  const datos=[rel.length?`${plural(rel.length,'lanzamiento','lanzamientos')} y ${plural(temas.length,'canción','canciones')}, que hoy suman ${corto(suma(temas,'streams'))} de streams.`:'',conc.length?`${plural(conc.length,'concierto','conciertos')}${asis!==null?` ante ${miles(asis)} personas`:''}.`:''].filter(Boolean).join(' ');
+  return [...parrafos(c.texto),datos?el('p',{className:'x-dato',textContent:datos}):'',
+    rel.length?mosaicoX(rel.map(r=>({img:r.cover,pie:r.title||etiquetaTipo(r),ver:()=>fichaLanzamiento(r)})),'chico'):'',ft.length?mosaicoFotos(ft,'polaroid'):'',
+    vids.length?el('div',{className:'x-videos'},...vids.map(videoCard)):'',
+    tit.length?el('div',{className:'x-titulares'},...tit.map(n=>el('button',{onclick:()=>fichaNoticia(n)},el('b',{textContent:n.titular}),el('small',{textContent:[n.medio,fecha(n.fecha,true)].filter(Boolean).join(' · ')})))):'',
+    dec.length?citas(dec):'',hitos.length?el('ul',{className:'x-hitos'},...hitos.map(h=>el('li',{textContent:`${fecha(h.f,true)} · ${h.t}`}))):'',
+    pr.length?vitrinaPremios(pr):'',d?el('button',{className:'x-pasar',textContent:'Ver «'+tituloDocu(d)+'»',onclick:()=>fichaDocu(d)}):''].filter(Boolean);
+}
+function abrirDocumental(){
+  const x=escenario('x-doc','La historia de '+artista()),l=capitulos();
+  const secs=l.map((c,i)=>{
+    const img=(fotos(f=>f.img&&enTramo(c,f.fecha))[0]||{}).img||(publicables().find(r=>r.cover&&enTramo(c,r.date))||{}).cover||'';
+    return el('article',{},conFondo(el('section',{className:'x-entrada corta'},el('small',{textContent:`Capítulo ${i+1}${c.desde?' · '+c.desde.slice(0,4):''}`}),el('h2',{textContent:c.titulo})),img),el('div',{className:'x-sec rev'},...cuerpoCapitulo(c)));
+  });
+  x.herr.append(xsel([['','Ir al capítulo…'],...l.map((c,i)=>[String(i),c.titulo])],'',v=>v!==''&&secs[+v].scrollIntoView({behavior:animado()?'smooth':'auto'}),'Capítulo'));
+  x.cuerpo.append(...secs);x.aparecer();
+}
+function abrirFilmoteca(){
+  const x=escenario('x-film','Filmoteca'),l=docusHoy();
+  if(capitulos().length)x.herr.append(xbot('Documental interactivo',abrirDocumental));
+  if(capitulos().length)x.cuerpo.append(conFondo(el('button',{className:'x-final',onclick:abrirDocumental},el('small',{textContent:plural(capitulos().length,'capítulo','capítulos')}),el('b',{textContent:'La historia de '+artista()})),(publicables().find(r=>r.cover)||{}).cover));
+  l.forEach(d=>{
+    const ft=fotosDe(d.id).filter(f=>f.img),cr=notaMedia(criticas(d)),pu=pubActual(d.id),pr=premiosDe(d.id);
+    const caps=(d.capitulos||'').split('\n').map(v=>v.trim()).filter(Boolean),vinc=capitulos().filter(c=>c.docu===d.id);
+    x.cuerpo.append(el('article',{},conFondo(el('section',{className:'x-entrada fila'},d.poster?el('button',{ariaLabel:'Ampliar póster',onclick:()=>ampliar([{img:d.poster,pie:tituloDocu(d)}],0)},el('img',{src:d.poster,alt:'Póster'})):'',
+      el('div',{},el('h2',{textContent:tituloDocu(d)}),el('small',{textContent:[d.plataforma,fecha(d.fecha,true)].filter(Boolean).join(' · ')}),...parrafos(d.sinopsis),el('button',{className:'x-pasar',textContent:'Ficha completa',onclick:()=>fichaDocu(d)}))),d.banner||d.poster),
+      el('div',{className:'x-sec rev'},...[esEnlace(d.trailer)?videoCard({url:d.trailer,titulo:'Tráiler de '+tituloDocu(d),sub:'Tráiler'}):'',caps.length?el('div',{},el('h4',{textContent:'Temporadas y capítulos'}),el('ul',{},...caps.map(v=>el('li',{textContent:v})))):'',
+        cifrasX([[cr===null?null:dosDec(cr),'crítica'],[pu?dosDec(pu.nota):null,'público'],...cifrasDocu(d).map(([n,v])=>[v,n.toLowerCase()])]),ft.length?mosaicoFotos(ft,'polaroid'):'',
+        pr.length?el('ul',{},...pr.map(n=>el('li',{textContent:`${n.res} · ${n.gala}${n.year?' '+n.year:''}: ${n.cat||''}`}))):'',
+        vinc.length?el('p',{textContent:'Capítulos de la historia relacionados: '+lista(vinc.map(c=>c.titulo))+'.'}):''].filter(Boolean))));
+  });
+  x.aparecer();
+}
+
+/* ---------- 8 · menú del Universo ---------- */
+const experiencias=()=>{
+  const p=publicables().filter(r=>r.cover),promo=fotos(f=>f.img&&['Promocional','Sesión de fotos','Estudio','Imagen pública','Concierto','Actuación'].includes(f.tipo)),img=i=>(promo[i%promo.length]||{}).img||(p[(p.length-1-i+p.length*8)%p.length]||{}).cover||'';
+  return [['El viaje','El recorrido por toda la carrera',publicables().length,universo,img(0)],
+    ['Muro discográfico','Todas las portadas a la vez',p.length,abrirMuro,(p.at(-1)||{}).cover||img(1)],
+    ['Evolución estética','Cómo ha cambiado su imagen',p.length||fotos(f=>f.img).length,abrirEvolucion,img(2)],
+    ['Museo virtual','Salas para recorrer a tu ritmo',salas().length,abrirMuseo,img(3)],
+    ['Álbumes y EP','Cada proyecto, por dentro',proyectos().length,abrirAlbumes,(proyectos().filter(r=>r.cover).at(-1)||{}).cover||img(4)],
+    ['En directo','Giras, festivales y conciertos',directoVisible().length,abrirEnDirecto,(directoVisible().find(g=>g.cover)||{}).cover||img(5)],
+    ['Reconocimientos','Premios y certificaciones',premiados().length||certsHoy().length,abrirVitrina,img(6)],
+    ['Filmoteca','Documentales y la historia contada',docusHoy().length||capitulos().length,capitulos().length&&!docusHoy().length?abrirDocumental:abrirFilmoteca,(docusHoy().find(d=>d.banner||d.poster)||{}).banner||(docusHoy().find(d=>d.poster)||{}).poster||img(7)]].filter(e=>e[2]);
+};
+function verUniverso(app){
+  app.append(h2('Universo de '+artista()));
+  const l=experiencias();
+  if(!l.length)app.append(vacioTxt('Aparecerá cuando haya lanzamientos, fotografías o premios.'));
+  app.append(el('div',{className:'x-menu'},...l.map(([n,s,,abrir,src])=>conFondo(el('button',{onclick:abrir},el('b',{textContent:n}),el('small',{textContent:s})),src))));
+  if(!lector)app.append(el('div',{className:'tools'},boton('Añadir fotos, trofeos, capítulos y textos',()=>irVista('material'),'Material del Universo')));
+}
+/* ---------- material del Universo (edición) ---------- */
+const plegados=new Set();
+function plegable(clave_,titulo,pinta){
+  const d=el('details',{className:'card',open:plegados.has(clave_)},el('summary',{textContent:titulo}));
+  const llenar=()=>{if(d.children.length===1)d.append(...pinta().filter(Boolean))};
+  if(d.open)llenar();
+  d.addEventListener('toggle',()=>{if(d.open){plegados.add(clave_);llenar()}else plegados.delete(clave_)});
+  return d;
+}
+const refsFoto=()=>[['Lanzamientos',titulados().map(r=>[r.id,r.title||r.type])],['Giras y festivales',S.directo.filter(g=>g.nombre).map(g=>[g.id,g.nombre])],
+  ['Conciertos',S.directo.flatMap(g=>g.fechas.filter(f=>f.fecha||f.ciudad).map(f=>[f.id,`${g.nombre||'Gira'} · ${sitio(f)} (${cuandoTxt(f)})`]))],['Documentales',docus().map(d=>[d.id,tituloDocu(d)])]];
+function selVinculo(obj){
+  const s=el('select',{ariaLabel:'Pertenece a'},opcion('','No pertenece a nada concreto'),...refsFoto().filter(g=>g[1].length).map(([n,l])=>el('optgroup',{label:n},...l.map(o=>opcion(...o)))));
+  s.value=obj.ref||'';s.onchange=()=>{obj.ref=s.value;cambio()};return s;
+}
+let filtroFoto='';
+function editorFoto(f){
+  return el('div',{className:'card'},el('div',{className:'head'},subirImagen(f,'img','Foto'),el('div',{className:'info'},entrada_(f,'pie','Pie de foto'),
+    selSimple([...TIPOS_FOTO,...TIPOS_FOTO_EXTRA],f.tipo,v=>{f.tipo=v;repintar()},'Tipo de foto'),selVinculo(f),el('input',{type:'date',value:f.fecha||'',ariaLabel:'Fecha de la foto',onchange(){f.fecha=this.value;cambio()}}),
+    ['Vídeo','Actuación','Concierto'].includes(f.tipo)?entrada_(f,'enlace','Enlace al vídeo (YouTube u otro)'):'',
+    el('div',{className:'tools'},boton('Borrar',()=>borrar(S.fotos,S.fotos.indexOf(f),f.pie||'foto'),'Borrar foto')))));
+}
+function subirVarias(){
+  const i=el('input',{type:'file',accept:'image/*',multiple:true,onchange:async()=>{
+    let mal=0;
+    for(const file of i.files){try{S.fotos.push({id:uid('h'),img:await reducir(file,1600),pie:'',fecha:S.hoy,tipo:filtroFoto||'Promocional'})}catch(e){mal++}}
+    repintar();if(mal)avisar(`${plural(mal,'imagen no se pudo leer','imágenes no se pudieron leer')}.`);
+  }});i.click();
+}
+async function reducir(file,max,png){
+  const bm=await createImageBitmap(file),k=Math.min(1,max/Math.max(bm.width,bm.height));
+  const c=el('canvas',{width:Math.round(bm.width*k),height:Math.round(bm.height*k)}),x=c.getContext('2d');
+  if(!png){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(bm,0,0,c.width,c.height);
+  return png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.86);
+}
+function huecoTrofeo(gala,anio){
+  const k=claveTrofeo(gala,anio),img=bibliotecas().map(b=>b[k]).find(Boolean);
+  const i=el('input',{type:'file',accept:'image/*',hidden:true,onchange:async()=>{try{ponerTrofeo(k,await reducir(i.files[0],600,true));repintar()}catch(e){avisar('No se pudo leer esa imagen.')}}});
+  const b=el('button',{className:'hueco h-foto trofeo',ariaLabel:'Subir trofeo de '+gala+(anio?' '+anio:''),textContent:img?'':anio?'+ '+anio:'+ Trofeo',onclick:()=>i.click()});
+  if(img)b.style.backgroundImage=`url("${encodeURI(img)}")`;
+  return el('div',{},b,i,el('small',{textContent:anio?'Solo '+anio:'General'}),img?boton('Quitar',()=>{ponerTrofeo(k,'');repintar()},'Quitar trofeo de '+gala+(anio?' '+anio:'')):'');
+}
+const EJEMPLOS_CAPITULOS=['Antes de la fama','Los primeros lanzamientos','La irrupción internacional','La consolidación artística','Los momentos de crisis','Las grandes giras','La despedida'];
+function editorCapitulo(c){
+  const dia=(k,t)=>rotulo(t,el('input',{type:'date',value:c[k]||'',ariaLabel:t+' del capítulo',onchange(){c[k]=this.value;repintar()}}));
+  return el('div',{className:'card'},el('div',{className:'tools'},el('span',{className:'type',textContent:'CAPÍTULO'}),boton('Borrar',()=>borrar(S.capitulos,S.capitulos.indexOf(c),c.titulo),'Borrar capítulo')),
+    entrada_(c,'titulo','Título del capítulo'),el('div',{className:'two'},dia('desde','Desde'),dia('hasta','Hasta')),area(c,'texto','Narración',5),
+    docus().length?rotulo('Documental relacionado',selSimple([['','Ninguno'],...docus().map(d=>[d.id,tituloDocu(d)])],c.docu||'',v=>{c.docu=v;cambio()},'Documental relacionado')):'');
+}
+function verMaterial(app){
+  app.append(h2('Material del Universo'),el('p',{textContent:'Aquí se sube solo lo que la web todavía no tiene. Portadas, textos, premios, giras y cifras salen de sus apartados.'}));
+  app.append(plegable('fotos',`Fotografías, logotipos y vídeos (${S.fotos.length})`,()=>{
+    const l=S.fotos.filter(f=>!filtroFoto||f.tipo===filtroFoto);
+    return [el('div',{className:'tools'},selSimple([['','Todos los tipos'],...[...TIPOS_FOTO,...TIPOS_FOTO_EXTRA]],filtroFoto,v=>{filtroFoto=v;pintar()},'Filtrar por tipo'),
+      boton('+ Foto',()=>{S.fotos.push({id:uid('h'),img:'',pie:'',fecha:S.hoy,tipo:filtroFoto||'Promocional'});repintar()}),boton('+ Varias fotos a la vez',subirVarias)),...l.map(editorFoto)];
+  }));
+  app.append(plegable('videoclips','Videoclips de las canciones',()=>canciones().filter(t=>t.name).map(t=>el('div',{className:'pais2'},el('span',{textContent:t.name}),entrada_(t,'video','Enlace al videoclip')))));
+  app.append(plegable('conceptos','Concepto de cada álbum y EP',()=>titulados().filter(r=>r.type!=='Single').map(r=>el('div',{},el('b',{textContent:r.title||r.type}),area(r,'concepto','Concepto artístico',3),area(r,'historia','Historia y proceso creativo',4)))));
+  app.append(plegable('detras','Detrás de las canciones',()=>{
+    const temas=canciones().filter(t=>t.name);
+    return [el('div',{className:'tools'},selSimple([['','+ Elegir canción…'],...temas.filter(t=>!(t.id in S.detras)).map(t=>[t.id,t.name])],'',v=>{if(v){S.detras[v]='';repintar()}},'Añadir historia de una canción')),
+      ...temas.filter(t=>t.id in S.detras).map(t=>el('div',{className:'card'},el('div',{className:'tools'},el('span',{className:'type',textContent:t.name}),boton('Borrar',async()=>{if(await preguntar(`¿Borrar la historia de "${t.name}"?`,'Borrar')){delete S.detras[t.id];repintar()}},'Borrar historia')),area(S.detras,t.id,'Significado, contexto personal, anécdotas, cómo se hizo',4)))];
+  }));
+  app.append(plegable('inedito',`Material inédito (${S.inedito.length})`,()=>[el('div',{className:'tools'},boton('+ Material',()=>{S.inedito.push({id:uid('i'),titulo:'',tipo:'Canción descartada',texto:'',img:''});repintar()})),
+    ...S.inedito.map(x=>el('div',{className:'card'},el('div',{className:'head'},subirImagen(x,'img','Imagen',1200),el('div',{className:'info'},entrada_(x,'titulo','Título'),selSimple(TIPOS_INEDITO,x.tipo,v=>{x.tipo=v;cambio()},'Tipo de material'),
+      selSimple([['','No es de ningún proyecto'],...titulados().map(r=>[r.id,r.title||r.type])],x.ref||'',v=>{x.ref=v;cambio()},'Proyecto del material'),area(x,'texto','Qué era y por qué se quedó fuera'),el('div',{className:'tools'},boton('Borrar',()=>borrar(S.inedito,S.inedito.indexOf(x),x.titulo),'Borrar material'))))))]));
+  app.append(plegable('trofeos','Biblioteca de trofeos (vale para todas las carreras)',()=>{
+    const g=galas().filter(x=>x.name);
+    return g.length?g.map(x=>{const anios=[...new Set(x.ediciones.filter(e=>llenas(e).some(n=>n.res==='Ganado')).map(e=>String(e.year||'')).filter(Boolean))];
+      return el('div',{},el('b',{textContent:x.name}),el('div',{className:'x-huecos'},huecoTrofeo(x.name),...anios.map(a=>huecoTrofeo(x.name,a))))}):[vacioTxt('Aparecerán las galas que apuntes en Premios.')];
+  }));
+  app.append(plegable('fechas','Fechas de premios y datos de certificaciones',()=>{
+    const p=premiados(),c=certsHoy();
+    return [p.length?el('h4',{textContent:'Fecha en que se ganó cada premio'}):'',...p.map(n=>{const k=clavePremio(n);return el('div',{className:'pais2'},el('span',{textContent:`${n.gala} ${n.year} · ${n.cat||obraDe(n)}`}),el('input',{type:'date',value:S.premioFecha[k]||'',ariaLabel:`Fecha de ${n.gala} ${n.year} ${n.cat}`,onchange(){this.value?S.premioFecha[k]=this.value:delete S.premioFecha[k];cambio()}}))}),
+      c.length?el('h4',{textContent:'Certificaciones: unidades, fecha y organismo'}):'',...c.map(x=>el('div',{className:'card'},el('b',{textContent:`${obraDe(x)} · ${x.pais} · ${nivelTxt(x)}`}),el('div',{className:'tres'},entrada_(x,'unidades','Unidades'),el('input',{type:'date',value:x.fechaDada||'',ariaLabel:'Fecha de la certificación',onchange(){x.fechaDada=this.value;cambio()}}),entrada_(x,'organismo',ORGANISMOS[llana(x.pais)]||'Organismo certificador'))))];
+  }));
+  if(S.docus.length)app.append(plegable('docus','Tráiler y capítulos de los documentales',()=>docus().map(d=>el('div',{className:'card'},el('b',{textContent:tituloDocu(d)}),entrada_(d,'trailer','Enlace al tráiler'),area(d,'capitulos','Temporadas y capítulos, uno por línea',4)))));
+  app.append(plegable('capitulos',`Documental interactivo: capítulos (${S.capitulos.length})`,()=>[el('div',{className:'tools'},boton('+ Capítulo',()=>{S.capitulos.push({id:uid('p'),titulo:'',desde:'',hasta:'',texto:''});repintar()}),
+    S.capitulos.length?'':boton('Crear los siete de ejemplo',()=>{EJEMPLOS_CAPITULOS.forEach(t=>S.capitulos.push({id:uid('p'),titulo:t,desde:'',hasta:'',texto:''}));repintar()})),
+    el('p',{textContent:'Cada capítulo recoge solo lo que pasó entre sus dos fechas. Borra los que no te sirvan.'}),...S.capitulos.map(editorCapitulo)]));
+  app.append(plegable('amb','Ambientación de las experiencias',()=>{
+    const color=(k,t,def)=>rotulo(t,el('input',{type:'color',value:S.amb[k]||def,ariaLabel:t,onchange(){S.amb[k]=this.value;cambio()}}));
+    return [el('div',{className:'tres'},color('fondo','Color de fondo','#07070a'),color('acento','Color de acento','#e8c66a'),rotulo('Tipografía de títulos',selSimple(Object.entries(FUENTES).map(([k,v])=>[k,v[0]]),S.amb.fuente||'sans',v=>{S.amb.fuente=v;cambio()},'Tipografía de títulos'))),
+      el('div',{className:'tools'},boton('Volver a los colores normales',()=>{S.amb={};repintar()}))];
+  }));
+  app.append(plegable('epilogo','Epílogo',()=>[el('p',{textContent:retiro()?'Cómo terminó su trayectoria. Sale al final de El viaje cuando la retirada es efectiva.':'Aparece en El viaje cuando el artista se retira.'}),
+    el('textarea',{value:S.epilogo,rows:4,ariaLabel:'Epílogo',oninput(){S.epilogo=this.value;cambio()}})]));
 }
 
 /* ---------- arranque ---------- */
