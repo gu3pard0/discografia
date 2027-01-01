@@ -1654,7 +1654,7 @@ function verEnciclopedia(app){
     if(actPublicas().length)sec('Actuaciones en galas',tablaAct(actPublicas(),tablaW));
     if(listasDe().length)sec('Listas de éxitos',tablaListas(listasDe(),true,tablaW));
     if(vigentes().length)sec('Certificaciones',tablaCerts(vigentes(),true,tablaW));
-    if(girasOrden().length||festivales().length)sec('Giras y festivales',...[...girasOrden(),...festivales()].flatMap(g=>[el('h3',{textContent:tituloDirecto(g)}),parrafo(prosaDirecto(g)),tablaDirecto(g,tablaW)]));
+    for(const [t,l] of [['Giras',girasOrden()],['Festivales',festivales()]])if(l.length)sec(t,...l.flatMap(g=>[el('h3',{textContent:tituloDirecto(g)}),parrafo(prosaDirecto(g)),tablaDirecto(g,tablaW)]));
     if(S.paises.some(p=>p[0]))sec('Popularidad',tablaW(['País','Índice (sobre 100)'],paisesOrden().filter(p=>p[0])));
     if(bandas().length)sec('Bandas sonoras',tablaW(['Producción','Tipo','Estreno','Canciones'],bandas().map(b=>[el('button',{className:'wl',textContent:tituloBanda(b),onclick:()=>fichaBanda(b)}),b.tipo||'—',fecha(b.fecha,true)||'—',lista(temasBanda(b).map(t=>t.name))||'—'])));
     apartado('imagen','Imagen pública');
@@ -2076,9 +2076,9 @@ function universo(){
     if(d.banner||d.poster)tono(d.banner||d.poster).then(c=>{if(c)sec.style.setProperty('--tono',c)});
     escenas.push(sec);deDocu.push(sec);
   });
-  const directo=[...girasOrden(),...festivales()];
+  for(const [titulo_,directo] of [['Conciertos propios',girasOrden()],['Festivales',festivales()]])
   if(directo.length)escenas.push(el('section',{className:'escena'},fondo((directo.find(g=>g.cover)||{}).cover),el('div',{className:'centro directo'},
-    el('h2',{textContent:'En directo'}),
+    el('h2',{textContent:titulo_}),
     el('div',{className:'carteles'},...directo.map(g=>el('article',{},g.cover?el('img',{src:g.cover,alt:'Cartel de '+g.nombre}):'',
       el('small',{textContent:g.tipo==='gira'?'Gira':'Festival'}),el('h4',{textContent:tituloDirecto(g)}),el('p',{textContent:resumenDirecto(g)}),
       el('ul',{},...conciertos(g).map(f=>el('li',{textContent:`${cuandoTxt(f)} · ${sitio(f)}${soldOut(g,f)?' · '+soldOut(g,f).toUpperCase():''}${g.tipo==='festival'&&f.cabeza?' · CABEZA DE CARTEL':''}${historiaFecha(g,f)?' · '+historiaFecha(g,f):''}`})))))))));
@@ -2275,6 +2275,7 @@ function pintar(){
   if(vista==='momentos')return verMomentos(app);
   if(vista==='curio')return verCuriosidades(app);
   if(vista==='carreras')return verCarreras(app);
+  if(vista==='comparar')return verComparar(app);
   if(vista==='portadas')return verPortadas(app);
   if(vista==='directo')return verDirecto(app);
   if(vista==='docus')return verDocus(app);
@@ -2411,21 +2412,14 @@ function medir(d){
     const c=canciones();
     return {nombre:nombreDe(S),hoy:S.hoy,lanzamientos:titulados().length,streams:suma(c,'streams'),views:suma(c,'views'),
       oyentes:numero(S.oyentes),subs:numero(S.subs),premios:ganados(),certs:vigentes().length,
-      conciertos:[...girasOrden(),...festivales()].reduce((a,g)=>a+conciertos(g).filter(f=>!anunciado(f)).length,0)};
+      conciertos:girasOrden().reduce((a,g)=>a+hechos(g).length,0),festivales:festivales().reduce((a,g)=>a+hechos(g).length,0)};
   }finally{S=actual}
 }
-const CRITERIOS=[['streams','Streams'],['views','Views en YouTube'],['oyentes','Oyentes mensuales'],['subs','Suscriptores'],['premios','Premios ganados'],['certs','Certificaciones'],['conciertos','Conciertos']];
-const enCifra=(k,v)=>['premios','certs','conciertos'].includes(k)?String(v):v?corto(v):'0';
+const CRITERIOS=[['streams','Streams'],['views','Views en YouTube'],['oyentes','Oyentes mensuales'],['subs','Suscriptores'],['premios','Premios ganados'],['certs','Certificaciones'],['conciertos','Conciertos propios'],['festivales','Actuaciones en festivales']];
+const enCifra=(k,v)=>['premios','certs','conciertos','festivales'].includes(k)?String(v):v?corto(v):'0';
 function verCarreras(app){
   const todas=[{id:S.copiaId,datos:S,actual:true},...otras().sort((a,b)=>String(b.guardada).localeCompare(String(a.guardada)))]
     .map(c=>({...c,m:medir(c.datos)}));
-  app.append(el('h2',{textContent:'Ranking de carreras'}));
-  const sel=el('select',{ariaLabel:'Ordenar el ranking por',onchange(){criterio=this.value;pintar()}},...CRITERIOS.map(([v,n])=>el('option',{value:v,textContent:n})));
-  sel.value=criterio;
-  const orden=[...todas].sort((a,b)=>b.m[criterio]-a.m[criterio]);
-  app.append(el('div',{className:'card'},el('label',{},'Ordenar por',sel),
-    ...orden.map((c,i)=>el('div',{className:'puesto'},el('b',{textContent:(i&&orden[i-1].m[criterio]===c.m[criterio]?'=':(i+1)+'.')}),
-      el('span',{textContent:c.m.nombre+(c.actual?' · en uso':'')}),el('strong',{textContent:enCifra(criterio,c.m[criterio])})))));
   app.append(el('h2',{textContent:`Tus carreras (${todas.length})`}));
   todas.forEach(c=>{
     const m=c.m,nom=el('input',{value:c.datos.nombreCarrera||'',placeholder:nombreDe(c.datos),ariaLabel:'Nombre de la carrera',onchange(){
@@ -2434,7 +2428,7 @@ function verCarreras(app){
       pintar();
     }});
     app.append(el('div',{className:'card carrera'},lector?el('p',{},el('b',{textContent:nombreDe(c.datos)}),c.actual?' · la que estás viendo':''):el('label',{},c.actual?'Nombre · en uso ahora':'Nombre',nom),
-      el('p',{textContent:`${m.hoy?'Hasta el '+fecha(m.hoy,true)+' · ':''}${plural(m.lanzamientos,'lanzamiento','lanzamientos')} · ${enCifra('streams',m.streams)} streams · ${enCifra('views',m.views)} views · ${plural(m.premios,'premio','premios')}`}),
+      el('p',{textContent:m.hoy?'Hasta el '+fecha(m.hoy,true):''}),
       ...(c.actual?[]:[el('div',{className:'tools'},
         el('button',{textContent:'Abrir',async onclick(){
           if(!lector&&!await preguntar(`Se abre «${m.nombre}». La carrera que tienes ahora se queda guardada en esta lista.`,'Abrir'))return;
@@ -2445,6 +2439,21 @@ function verCarreras(app){
           copias=copias.filter(x=>x.id!==c.id);await guardarCopias();pintar();guardar();
         }}))])));
   });
+}
+function verComparar(app){
+  app.append(el('h2',{textContent:'Comparar carreras'}));
+  if(!otras().length)return app.append(vacioTxt('Solo hay una carrera. Cuando tengas otra guardada podrás compararlas.'));
+  const todas=[{datos:S,actual:true},...otras()].map(c=>({...c,m:medir(c.datos)}));
+  const sel=el('select',{ariaLabel:'Ordenar el ranking por',onchange(){criterio=this.value;pintar()}},...CRITERIOS.map(([v,n])=>el('option',{value:v,textContent:n})));
+  sel.value=criterio;
+  const orden=[...todas].sort((a,b)=>b.m[criterio]-a.m[criterio]);
+  app.append(el('h2',{textContent:'Ranking de carreras'}),el('div',{className:'card'},el('label',{},'Ordenar por',sel),
+    ...orden.map((c,i)=>el('div',{className:'puesto'},el('b',{textContent:(i&&orden[i-1].m[criterio]===c.m[criterio]?'=':(i+1)+'.')}),
+      el('span',{textContent:c.m.nombre+(c.actual?' · en uso':'')}),el('strong',{textContent:enCifra(criterio,c.m[criterio])})))));
+  app.append(...statsComparar());
+  const carreras=[S,...otras().map(c=>c.datos)],pops=carreras.map(d=>popDe(d.paises)),todos=new Map();
+  pops.forEach(m=>m.forEach((x,c)=>todos.set(c,x.nombre)));
+  if(todos.size)app.append(h2('Popularidad por países (cifras actuales de cada carrera)'),tabla(['País',...carreras.map(nombreDe)],[['Países con dato',...pops.map(m=>String(m.size))],...[...todos].map(([c,n])=>[n,...pops.map(m=>String(m.get(c)?.v??'—'))])]));
 }
 $('#cero').onclick=async()=>{
   const ok=await preguntar('Empieza una carrera en blanco. La que tienes ahora se guarda en la pestaña «Carreras», desde donde puedes volver a abrirla.','Empezar de cero');
@@ -2524,7 +2533,7 @@ function curiosidades(){
   if(p)otros.push(`Tienes ${plural(p,'nominación','nominaciones')} a la espera de resultado.`);
   const paises=paisesOrden().filter(x=>x[0]&&numero(x[1]));
   if(paises.length>1)otros.push(`Tu país más fuerte es ${paises[0][0]} (${paises[0][1]}/100), seguido de ${paises[1][0]}.`);
-  const hechos=[...girasOrden(),...festivales()].flatMap(x=>conciertos(x).filter(f=>!anunciado(f)&&!x.tv));
+  const hechos=girasOrden().flatMap(x=>conciertos(x).filter(f=>!anunciado(f)&&!x.tv));
   const llenos=hechos.filter(f=>f.lleno).length;
   if(hechos.length&&llenos)otros.push(`${llenos} de ${plural(hechos.length,'concierto','conciertos')} fueron sold out (${pct(llenos,hechos.length)}).`);
   grupo('Premios, países y directo',otros);
@@ -2539,7 +2548,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-01 h';
+const VERSION='2027-01-01 i';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
@@ -3282,7 +3291,7 @@ function medirA(d,x){
 }
 function statsComparar(){
   const todas=[S,...otras().map(c=>c.datos)];
-  const out=[h2('Comparación entre carreras')];
+  const out=[h2('Los primeros días de cada una')];
   if(todas.length<2){out.push(vacioTxt('Solo hay una carrera. Cuando tengas otra guardada podrás compararlas.'));return out}
   out.push(el('div',{className:'tools'},...[30,90,180,365,730].map(n=>el('button',{textContent:`Primeros ${n} días`,ariaPressed:String(compDias===n),onclick(){compDias=n;pintar()}}))));
   const l=todas.map(d=>medirA(d,compDias)),v=(o,k,f=corto)=>!o.ini?'sin lanzamientos':!o.llega?`aún no (lleva ${o.vividos})`:o[k]==null?'sin datos':f(o[k]);
@@ -3296,7 +3305,7 @@ function statsComparar(){
 }
 function statsAmpliadas(app){
   cacheHitos=null;
-  app.append(...statsGenerales(),...statsCanciones(),...statsImpacto(),...statsComparar());
+  app.append(...statsGenerales(),...statsCanciones(),...statsImpacto());
 }
 /* ---------- mapa de expansión ---------- */
 const CIUDADES={'España':'madrid,barcelona,valencia,sevilla,bilbao,malaga,zaragoza,las palmas,las palmas de gran canaria,santa cruz de tenerife,granada,murcia,a coruña,vigo,gijon,benidorm,santiago de compostela,san sebastian,alicante,valladolid,palma',
@@ -3323,14 +3332,13 @@ function fechasMapa(d){
   return res;
 }
 const colorPop=v=>{const t=Math.max(0,Math.min(100,v))/100,a=[205,226,246],b=[14,61,120];return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')})`};
-let mapa={fecha:'',pais:'',carrera:'',reloj:null,modo:'nivel'};
+let mapa={fecha:'',pais:'',reloj:null,modo:'nivel'};
 const parar=()=>{clearInterval(mapa.reloj);mapa.reloj=null};
 function verMapa(app){
   codigoPais('');
-  const carreras=[{id:'',datos:S},...otras()],d=(carreras.find(c=>c.id===mapa.carrera)||carreras[0]).datos,propia=d===S;
+  const d=S,propia=true;
   const l=fechasMapa(d);
   app.append(h2('Mapa de expansión internacional'));
-  if(carreras.length>1)app.append(el('div',{className:'tools'},rotulo('Carrera ',selSimple(carreras.map(c=>[c.id,nombreDe(c.datos)]),mapa.carrera,v=>{mapa.carrera=v;mapa.fecha='';pintar()},'Carrera del mapa'))));
   if(!l.length)app.append(vacioTxt('No hay popularidad por países apuntada. Se añade en Datos.'));
   let i=l.findIndex(x=>x[0]===mapa.fecha);if(i<0)i=l.length-1;
   const ahora=popDe(l[i]&&l[i][1]),antes=popDe(l[i-1]&&l[i-1][1]);
@@ -3366,18 +3374,14 @@ function verMapa(app){
     const hist=l.map(([f,ps])=>[f,popDe(ps).get(c)?.v]).filter(x=>x[1]!=null);
     if(hist.length>1)caja.append(serie(hist,'Popularidad en '+n));
     if(propia){
-      const ce=vigentes().filter(x=>esEste(x.pais)),li=listasDe().filter(x=>esEste(x.e.pais)),con=[...girasOrden(),...festivales()].flatMap(gg=>conciertos(gg).filter(f=>ciudadPais(f.ciudad)&&codigoPais(ciudadPais(f.ciudad))===c).map(f=>[cuandoTxt(f),gg.nombre||'',sitio(f),f.publico||'-']));
-      caja.append(el('h5',{textContent:'Certificaciones'}),ce.length?tablaCerts(ce):vacioTxt('Ninguna.'),el('h5',{textContent:'Listas'}),li.length?tablaListas(li,true):vacioTxt('Sin posiciones.'),el('h5',{textContent:'Conciertos'}),con.length?tabla(['Fecha','Gira o festival','Lugar','Público'],con):vacioTxt('Ninguno.'));
+      const ce=vigentes().filter(x=>esEste(x.pais)),li=listasDe().filter(x=>esEste(x.e.pais)),enPais=l_=>l_.flatMap(gg=>conciertos(gg).filter(f=>ciudadPais(f.ciudad)&&codigoPais(ciudadPais(f.ciudad))===c).map(f=>[cuandoTxt(f),gg.nombre||'',sitio(f),f.publico||'-']));
+      caja.append(el('h5',{textContent:'Certificaciones'}),ce.length?tablaCerts(ce):vacioTxt('Ninguna.'),el('h5',{textContent:'Listas'}),li.length?tablaListas(li,true):vacioTxt('Sin posiciones.'),...[['Conciertos propios','Gira',girasOrden()],['Festivales','Festival',festivales()]].flatMap(([t,col,l_])=>{const f_=enPais(l_);return [el('h5',{textContent:t}),f_.length?tabla(['Fecha',col,'Lugar','Público'],f_):vacioTxt('Ninguno.')]}));
     }
     app.append(caja);
   }
   if(maximos.size)app.append(h2('Máximo histórico por país'),tabla(['País','Máximo','Cuándo','Ahora'],[...maximos].sort((a,b)=>b[1].v-a[1].v).map(([c,x])=>[x.nombre,String(x.v),fecha(x.f,true),String(ahora.get(c)?.v??'—')])));
   const sin=[...new Set((l[i]?l[i][1]:[]).map(p=>p[0]).filter(p=>p&&!codigoPais(p)))];
   if(sin.length)app.append(el('p',{className:'vacio',textContent:'No reconozco en el mapa: '+sin.join(', ')+'.'}));
-  if(carreras.length>1){
-    const pops=carreras.map(c=>popDe(c.datos.paises)),todos=new Map();pops.forEach(m=>m.forEach((x,c)=>todos.set(c,x.nombre)));
-    if(todos.size)app.append(h2('Expansión comparada (cifras actuales de cada carrera)'),tabla(['País',...carreras.map(c=>nombreDe(c.datos))],[['Países con dato',...pops.map(m=>String(m.size))],...[...todos].map(([c,n])=>[n,...pops.map(m=>String(m.get(c)?.v??'—'))])]));
-  }
   if(!lector){
     const ciudades=[...new Set([...girasOrden(),...festivales()].flatMap(gg=>conciertos(gg).map(f=>f.ciudad)).filter(Boolean))].filter(c=>!ciudadPais(c)||S.ciudades[llana(c)]);
     if(ciudades.length){const dl=el('datalist',{id:'lista-paises'},...nombresPais().map(n=>el('option',{value:n})));
@@ -3455,7 +3459,7 @@ function validar(){
   const vistos=new Set(),unico=l=>l.filter(x=>!vistos.has(x.t)&&vistos.add(x.t));
   return {err:unico(err),rev:unico(rev)};
 }
-const NOMBRE_VISTA={datos:'Datos',premios:'Premios',certs:'Certificaciones',listas:'Listas',stats:'Estadísticas',prensa:'Hemeroteca',crono:'Cronología',directo:'Directo',docus:'Documentales',momentos:'Momentos',wiki:'Wiki',mapa:'Mapa',giras:'Análisis de giras',valoraciones:'Valoraciones'};
+const NOMBRE_VISTA={comparar:'Comparar',datos:'Datos',premios:'Premios',certs:'Certificaciones',listas:'Listas',stats:'Estadísticas',prensa:'Hemeroteca',crono:'Cronología',directo:'Directo',docus:'Documentales',momentos:'Momentos',wiki:'Wiki',mapa:'Mapa',giras:'Análisis de giras',valoraciones:'Valoraciones'};
 function verRevisar(app){
   const {err,rev}=validar();
   app.append(h2('Revisión de los datos'),el('p',{textContent:'Son avisos. No se cambia ni se borra nada.'}));
@@ -3742,20 +3746,25 @@ function mapaGira(g){
   return el('div',{className:'card'},s,el('p',{className:'leyenda',textContent:'La línea une las fechas en orden. Los puntos huecos aún no se han celebrado.'}));
 }
 let giraVista='';
+let tipoAnalisis='gira';
 function verGiras(app){
-  const giras=[...girasOrden(),...festivales()];
-  app.append(h2('Análisis de giras y festivales'));
-  if(!giras.length)return app.append(vacioTxt('No hay giras ni festivales.'));
+  const hayG=girasOrden().length,hayF=festivales().length;
+  if(tipoAnalisis==='gira'&&!hayG&&hayF)tipoAnalisis='festival';
+  if(tipoAnalisis==='festival'&&!hayF&&hayG)tipoAnalisis='gira';
+  const fest=tipoAnalisis==='festival',giras=fest?festivales():girasOrden(),cada=fest?'Actuaciones':'Conciertos';
+  app.append(h2(fest?'Análisis de festivales':'Análisis de giras'));
+  app.append(el('div',{className:'tools'},...[['gira','Conciertos propios'],['festival','Festivales']].map(([v,n])=>el('button',{textContent:n,ariaPressed:String(tipoAnalisis===v),onclick(){tipoAnalisis=v;giraVista='';pintar()}}))));
+  if(!giras.length)return app.append(vacioTxt(fest?'No hay festivales.':'No hay giras.'));
   const g=giras.find(x=>idDir(x)===giraVista)||giras[0],t=cuentasGira(g),c=conciertos(g);
-  app.append(el('div',{className:'tools'},selSimple(giras.map(x=>[idDir(x),tituloDirecto(x)]),idDir(g),v=>{giraVista=v;pintar()},'Gira que se analiza')));
+  app.append(el('div',{className:'tools'},selSimple(giras.map(x=>[idDir(x),tituloDirecto(x)]),idDir(g),v=>{giraVista=v;pintar()},fest?'Festival que se analiza':'Gira que se analiza')));
   if(g.cover)app.append(el('img',{className:'cartel',src:g.cover,alt:'Cartel de '+g.nombre}));
-  app.append(tarjetas([['Conciertos celebrados',String(t.n),c.length-t.n?`${c.length-t.n} por celebrar`:''],['Asistencia presencial',miles(t.asistencia)],['Audiencia en televisión',miles(t.audiencia)],['Entradas vendidas (por categorías)',miles(t.vendidas)],['Ocupación',ocup(t.ocupacion)],['Precio medio',euros(t.medio)],
+  app.append(tarjetas([[fest?'Actuaciones celebradas':'Conciertos celebrados',String(t.n),c.length-t.n?`${c.length-t.n} por celebrar`:''],['Asistencia presencial',miles(t.asistencia)],['Audiencia en televisión',miles(t.audiencia)],['Entradas vendidas (por categorías)',miles(t.vendidas)],['Ocupación',ocup(t.ocupacion)],['Precio medio',euros(t.medio)],
     ['Recaudación bruta',euros(t.bruta)],['Gastos',euros(t.gastos)],['Beneficio neto',euros(t.neto),t.parcial?'parcial: faltan datos':'']]));
-  if(!lector)app.append(el('div',{className:'card'},rotulo('Gastos generales de la gira (€), aparte de los de cada concierto',el('input',{type:'number',min:0,value:g.gg??'',ariaLabel:'Gastos generales de la gira',onchange(){g.gg=this.value;repintar()}}))));
+  if(!lector)app.append(el('div',{className:'card'},rotulo(fest?'Gastos generales del festival (€), aparte de los de cada actuación':'Gastos generales de la gira (€), aparte de los de cada concierto',el('input',{type:'number',min:0,value:g.gg??'',ariaLabel:'Gastos generales de la gira',onchange(){g.gg=this.value;repintar()}}))));
   app.append(subtitulo('Mapa del recorrido'),mapaGira(g));
   const etapas=[...new Set(c.map(continenteDe))];
-  app.append(subtitulo('Etapas por continente'),tabla(['Etapa','Conciertos','Desde','Hasta','Asistencia','Recaudación'],etapas.map(e=>{const l=c.filter(f=>continenteDe(f)===e),x=cuentasGira({},l.filter(f=>!anunciado(f)));return [e,String(l.length),cuandoTxt(l[0]),cuandoTxt(l.at(-1)),miles(x.asistencia),euros(x.bruta)]})));
-  app.append(subtitulo('Concierto a concierto'),el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},...['Fecha','Lugar','Presencial','Audiencia TV','Aforo','Ocupación','Recaudación','Beneficio','Duración',''].map(x=>el('th',{textContent:x})))),
+  app.append(subtitulo('Etapas por continente'),tabla(['Etapa',cada,'Desde','Hasta','Asistencia','Recaudación'],etapas.map(e=>{const l=c.filter(f=>continenteDe(f)===e),x=cuentasGira({},l.filter(f=>!anunciado(f)));return [e,String(l.length),cuandoTxt(l[0]),cuandoTxt(l.at(-1)),miles(x.asistencia),euros(x.bruta)]})));
+  app.append(subtitulo(fest?'Actuación por actuación':'Concierto a concierto'),el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},...['Fecha','Lugar','Presencial','Audiencia TV','Aforo','Ocupación','Recaudación','Beneficio','Duración',''].map(x=>el('th',{textContent:x})))),
     el('tbody',{},...c.map(f=>{const x=cuentas(f);return el('tr',{},...[cuandoTxt(f)+(f.estado==='aplazado'?' (aplazado)':''),sitio(f),miles(x.asistencia),miles(audienciaDe(f)),miles(x.aforo),ocup(x.ocupacion),euros(x.bruta),euros(x.neto)+(x.parcial&&x.neto!==null?' *':''),f.dur?f.dur+' min':'—'].map(v=>el('td',{textContent:v})),
       el('td',{},boton(lector?'Ver':'Detalle',()=>lector?fichaConcierto(g,f):detalleConcierto(g,f),'Detalle del concierto')))})))),el('p',{className:'leyenda',textContent:'* Faltan datos de entradas o gastos.'}));
   const canc=g.fechas.filter(f=>f.estado==='cancelado'),apl=g.fechas.filter(f=>f.estado==='aplazado');
@@ -3764,10 +3773,10 @@ function verGiras(app){
   const adic=g.tipo==='gira'?c.map(f=>({f,a:datosRecinto(g,f).anuncio,h:historiaFecha(g,f)})).filter(x=>x.h):[];
   if(adic.length)app.append(subtitulo('Fechas añadidas'),tabla(['Concierto','Lugar','Anunciada','Historia'],adic.map(x=>[cuandoTxt(x.f),sitio(x.f),fecha(x.a,true)||'—',x.h])));
   const veces=new Map();c.forEach(f=>(f.setlist||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>veces.set(x,(veces.get(x)||0)+1)));
-  if(veces.size)app.append(subtitulo('Lo que más ha sonado'),tabla(['Canción','Conciertos'],[...veces].sort((a,b)=>b[1]-a[1]).map(([n,v])=>[n,String(v)])));
-  if(giras.length>1)app.append(h2('Comparación'),tabla(['',...giras.map(tituloDirecto)],[['Conciertos',x=>String(x.n)],['Asistencia presencial',x=>miles(x.asistencia)],['Audiencia en televisión',x=>miles(x.audiencia)],['Media por concierto',x=>x.asistencia!==null&&x.n?miles(Math.round(x.asistencia/x.n)):'—'],['Ocupación',x=>ocup(x.ocupacion)],['Precio medio',x=>euros(x.medio)],['Recaudación',x=>euros(x.bruta)],['Gastos',x=>euros(x.gastos)],['Beneficio neto',x=>euros(x.neto)+(x.parcial&&x.neto!==null?' *':'')]]
+  if(veces.size)app.append(subtitulo('Lo que más ha sonado'),tabla(['Canción',cada],[...veces].sort((a,b)=>b[1]-a[1]).map(([n,v])=>[n,String(v)])));
+  if(giras.length>1)app.append(h2(fest?'Entre festivales':'Entre giras'),tabla(['',...giras.map(tituloDirecto)],[[cada,x=>String(x.n)],['Asistencia presencial',x=>miles(x.asistencia)],['Audiencia en televisión',x=>miles(x.audiencia)],[fest?'Media por actuación':'Media por concierto',x=>x.asistencia!==null&&x.n?miles(Math.round(x.asistencia/x.n)):'—'],['Ocupación',x=>ocup(x.ocupacion)],['Precio medio',x=>euros(x.medio)],['Recaudación',x=>euros(x.bruta)],['Gastos',x=>euros(x.gastos)],['Beneficio neto',x=>euros(x.neto)+(x.parcial&&x.neto!==null?' *':'')]]
     .map(([n,f])=>[n,...giras.map(x=>f(cuentasGira(x)))])));
-  const dudosos=[...new Set(giras.flatMap(x=>conciertos(x).map(f=>f.ciudad)).filter(x=>x&&(!coordsDe(x)||S.coords[llana(x)])))];
+  const dudosos=[...new Set([...girasOrden(),...festivales()].flatMap(x=>conciertos(x).map(f=>f.ciudad)).filter(x=>x&&(!coordsDe(x)||S.coords[llana(x)])))];
   if(!lector&&dudosos.length)app.append(h2('Ciudades que no sé situar'),el('div',{className:'card'},el('p',{textContent:'Escribe latitud y longitud separadas por un espacio (ej. 28.1 -15.4). El país se pone en la pestaña Mapa.'}),
     ...dudosos.map(x=>el('div',{className:'pais2'},el('span',{textContent:x}),el('input',{value:(S.coords[llana(x)]||[]).join(' '),placeholder:'latitud longitud',ariaLabel:'Coordenadas de '+x,onchange(){const n=this.value.trim().split(/[\s;]+/).map(v=>+v.replace(',','.'));n.length===2&&n.every(v=>!isNaN(v))&&Math.abs(n[0])<=90&&Math.abs(n[1])<=180?S.coords[llana(x)]=n:delete S.coords[llana(x)];repintar()}})))));
 }
@@ -3834,8 +3843,9 @@ function datosEra(e){
     hitos:cronologia().filter(h=>h.f.length===10&&dentro(h.f)&&h.cat!=='Directo'),fotos:S.fotos.filter(f=>f.img&&dentro(f.fecha)),entrevistas:declaraciones().filter(n=>dentro(n.fecha)),
     streams:suma(temas,'streams'),views:suma(temas,'views'),critica:media(rel.map(r=>notaMedia(criticas(r))).filter(x=>x!==null)),publico:ponderada(pubDe(rel))};
 }
+const esPropio=x=>x.g.tipo==='gira';
 const filasEra=[['Duración',(e,d)=>esISO(e.desde)?plural(diasEntre(e.desde,e.hasta&&e.hasta<S.hoy?e.hasta:S.hoy),'día','días'):'—'],['Lanzamientos',(e,d)=>String(d.rel.length)],['Canciones',(e,d)=>String(d.temas.length)],['Streams hoy',(e,d)=>corto(d.streams)],['Media por canción',(e,d)=>d.temas.length?corto(d.streams/d.temas.length):'—'],['Views YT',(e,d)=>corto(d.views)],
-  ['Conciertos',(e,d)=>String(d.conc.length)],['Asistencia',(e,d)=>miles(sumaN(d.conc.map(x=>cuentas(x.f).asistencia)))],['Recaudación en directo',(e,d)=>euros(sumaN(d.conc.map(x=>cuentas(x.f).bruta)))],['Premios ganados',(e,d)=>String(d.premios.filter(n=>n.res==='Ganado').length)],['Certificaciones',(e,d)=>String(d.certs.length)],['Crítica',(e,d)=>dosDec(d.critica)],['Público',(e,d)=>dosDec(d.publico)]];
+  ['Conciertos propios',(e,d)=>String(d.conc.filter(esPropio).length)],['Asistencia a conciertos propios',(e,d)=>miles(sumaN(d.conc.filter(esPropio).map(x=>cuentas(x.f).asistencia)))],['Recaudación de conciertos propios',(e,d)=>euros(sumaN(d.conc.filter(esPropio).map(x=>cuentas(x.f).bruta)))],['Actuaciones en festivales',(e,d)=>String(d.conc.filter(x=>!esPropio(x)).length)],['Público en festivales',(e,d)=>miles(sumaN(d.conc.filter(x=>!esPropio(x)).map(x=>cuentas(x.f).asistencia)))],['Premios ganados',(e,d)=>String(d.premios.filter(n=>n.res==='Ganado').length)],['Certificaciones',(e,d)=>String(d.certs.length)],['Crítica',(e,d)=>dosDec(d.critica)],['Público',(e,d)=>dosDec(d.publico)]];
 const paleta=e=>[e.color,e.color2,e.color3].filter(Boolean);
 const muestrario=e=>el('div',{className:'paleta'},...paleta(e).map(c=>{const i=el('i');i.style.background=c;return i}));
 function cuerpoEra(e){
@@ -3844,7 +3854,7 @@ function cuerpoEra(e){
     el('p',{textContent:`${fecha(e.desde,true)||'Sin fecha de inicio'}${e.hasta?' — '+fecha(e.hasta,true):' en adelante'}${e.generos?' · '+e.generos:''}`}),muestrario(e),...parrafos(e.texto),...(e.estetica?[tit('Identidad visual'),...parrafos(e.estetica)]:[]),
     tit('En cifras'),tabla(['Dato','Valor'],filasEra.map(([n,f])=>[n,f(e,d)])),
     ...(d.rel.length?[tit('Lanzamientos'),el('ul',{},...d.rel.map(r=>el('li',{},enlace(r.title||r.type,()=>fichaLanzamiento(r)),esISO(r.date)?' · '+fecha(r.date,true):'')))]:[]),
-    ...(d.conc.length?[tit('Giras, conciertos y festivales'),tabla(['Fecha','Gira o festival','Lugar'],d.conc.map(({g,f})=>[cuandoTxt(f),g.nombre||'',sitio(f)]))]:[]),
+    ...[['Conciertos propios','Gira',d.conc.filter(esPropio)],['Festivales','Festival',d.conc.filter(x=>!esPropio(x))]].flatMap(([t,col,l])=>l.length?[tit(t),tabla(['Fecha',col,'Lugar'],l.map(({g,f})=>[cuandoTxt(f),g.nombre||'',sitio(f)]))]:[]),
     ...(d.premios.length?[tit('Premios y nominaciones'),tablaPremios(d.premios)]:[]),...(d.certs.length?[tit('Certificaciones'),tablaCerts(d.certs)]:[]),
     ...(d.hitos.length?[tit('Acontecimientos'),el('ul',{},...d.hitos.map(h=>el('li',{textContent:`${fecha(h.f,true)} · ${h.t}`})))]:[]),
     ...(d.fotos.length?[tit('Fotografías'),galeria(d.fotos)]:[]),
@@ -3910,19 +3920,25 @@ function definirRecords(){
   add('Certificaciones y premios','Obra con más certificaciones',certs.map(c=>c.year),d=>uno([...cuenta(certs.filter(c=>c.year<=d.slice(0,4)),c=>c.ref)].map(([ref,num])=>({ref,num})),false,m=>nombreRef(m.ref)||'Obra',n=>plural(n,'certificación','certificaciones')));
   const gan=premiosDe().filter(n=>n.res==='Ganado'&&n.year);
   add('Certificaciones y premios','Año con más premios',gan.map(n=>n.year),d=>uno([...cuenta(gan.filter(n=>n.year<=d.slice(0,4)),n=>n.year)].map(([y,num])=>({y,num})),false,m=>m.y,n=>plural(n,'premio','premios')));
-  const tc=todosConciertos(),fc=tc.map(x=>x.d);
-  const conc=(nombre,campo,formato,est)=>add('Directo',nombre,fc,d=>uno(tc.filter(x=>finDe(x.d)<=d||(x.d.length===4&&x.d<=d.slice(0,4))).map(x=>({...x,num:cuentas(x.f)[campo]})).filter(x=>x.num!==null),false,nombreConc,formato,est));
-  conc('Concierto con más asistencia presencial','asistencia',miles,m=>!cuentas(m.f).exacta);
-  conc('Concierto con más recaudación','bruta',euros,m=>cuentas(m.f).parcial);
-  conc('Concierto más rentable','neto',euros,m=>cuentas(m.f).parcial);
+  const todos=todosConciertos(),fc=todos.map(x=>x.d),PROPIOS='Conciertos propios',FEST='Festivales';
+  const conc=(grupo,tc,nombre,campo,formato,est)=>add(grupo,nombre,fc,d=>uno(tc.filter(x=>finDe(x.d)<=d||(x.d.length===4&&x.d<=d.slice(0,4))).map(x=>({...x,num:cuentas(x.f)[campo]})).filter(x=>x.num!==null),false,nombreConc,formato,est));
+  const emision=(grupo,tc,nombre)=>{const tv=tc.map(x=>({...x,num:audienciaDe(x.f)})).filter(x=>x.num!==null);
+    add(grupo,nombre,tv.map(x=>x.d),d=>uno(tv.filter(x=>finDe(x.d)<=d||x.d===d.slice(0,4)),false,nombreConc,miles))};
+  const propios=todos.filter(x=>x.g.tipo==='gira'),enFest=todos.filter(x=>x.g.tipo!=='gira');
+  conc(PROPIOS,propios,'Concierto propio con más asistencia','asistencia',miles,m=>!cuentas(m.f).exacta);
+  conc(PROPIOS,propios,'Concierto propio con más recaudación','bruta',euros,m=>cuentas(m.f).parcial);
+  conc(PROPIOS,propios,'Concierto propio más rentable','neto',euros,m=>cuentas(m.f).parcial);
+  emision(PROPIOS,propios,'Concierto propio con más audiencia en televisión');
   const giras=S.directo.filter(g=>g.tipo==='gira');
-  const gira=(nombre,campo,formato)=>add('Directo',nombre,fc,d=>uno(giras.map(g=>{const t=cuentasGira(g,hechos(g).filter(f=>finDe(esISO(f.fecha)?f.fecha:String(f.year||'9999'))<=d||String(f.year)===d.slice(0,4)&&!esISO(f.fecha)));return {g,num:t.n?t[campo]:null,parcial:t.parcial}}).filter(x=>x.num!==null),false,m=>m.g.nombre||'Gira',formato,m=>m.parcial));
-  gira('Gira con más asistencia presencial','asistencia',miles);gira('Gira con más recaudación','bruta',euros);gira('Gira más rentable','neto',euros);
-  const tv=tc.map(x=>({...x,num:audienciaDe(x.f)})).filter(x=>x.num!==null);
-  add('Televisión','Mayor audiencia en una emisión',tv.map(x=>x.d),d=>uno(tv.filter(x=>finDe(x.d)<=d||x.d===d.slice(0,4)),false,nombreConc,miles));
+  const gira=(nombre,campo,formato)=>add(PROPIOS,nombre,fc,d=>uno(giras.map(g=>{const t=cuentasGira(g,hechos(g).filter(f=>finDe(esISO(f.fecha)?f.fecha:String(f.year||'9999'))<=d||String(f.year)===d.slice(0,4)&&!esISO(f.fecha)));return {g,num:t.n?t[campo]:null,parcial:t.parcial}}).filter(x=>x.num!==null),false,m=>m.g.nombre||'Gira',formato,m=>m.parcial));
+  gira('Gira con más asistencia','asistencia',miles);gira('Gira con más recaudación','bruta',euros);gira('Gira más rentable','neto',euros);
   /* el mínimo es 1 día y empatan muchos: se cuentan, no se elige uno */
   const so=agotadosEnUnDia().map(x=>({...x,d:x.f.anuncio||x.g.anuncio||x.d}));
-  add('Directo','Gira con más fechas agotadas en 1 día',so.map(x=>x.d),d=>uno([...cuenta(so.filter(x=>finDe(x.d)<=d),x=>x.g)].map(([g,num])=>({g,num})),false,x=>x.g.nombre||'Gira',n=>plural(n,'fecha','fechas')));
+  add(PROPIOS,'Gira con más fechas agotadas en 1 día',so.map(x=>x.d),d=>uno([...cuenta(so.filter(x=>finDe(x.d)<=d),x=>x.g)].map(([g,num])=>({g,num})),false,x=>x.g.nombre||'Gira',n=>plural(n,'fecha','fechas')));
+  conc(FEST,enFest,'Actuación en festival con más público','asistencia',miles,m=>!cuentas(m.f).exacta);
+  conc(FEST,enFest,'Actuación en festival con más recaudación','bruta',euros,m=>cuentas(m.f).parcial);
+  conc(FEST,enFest,'Actuación en festival más rentable','neto',euros,m=>cuentas(m.f).parcial);
+  emision(FEST,enFest,'Festival con más audiencia en televisión');
   const temas=cancionesFechadas(),salidos=publicados();
   const marca=(nombre,lista_,fechaDe,corte,formato,palabras)=>add('Productividad',nombre,lista_.map(fechaDe),d=>uno([...cuenta(lista_.filter(x=>fechaDe(x)<=d),x=>fechaDe(x).slice(0,corte))].map(([k,num])=>({k,num})),false,x=>formato(x.k),n=>plural(n,...palabras)));
   const sencillos=salidos.filter(r=>r.type==='Single'),largos=salidos.filter(r=>r.type!=='Single'),enLargo=temas.filter(x=>!esDeSingle(x));
@@ -3946,7 +3962,7 @@ function verRecords(app){
   app.append(h2('Récords personales'),el('p',{textContent:'≈ es una cifra estimada o con datos incompletos. Cuando solo se guarda el año, la duración va en años.'}));
   if(!l.length)return app.append(vacioTxt('Todavía no hay datos para ningún récord.'));
   [...new Set(l.map(x=>x.grupo))].forEach(gr=>{app.append(subtitulo(gr));
-    if(gr==='Directo'){const u=agotadosEnUnDia();
+    if(gr==='Conciertos propios'){const u=agotadosEnUnDia();
       if(u.length)app.append(el('details',{className:'card',open:recordAbierto.has('1dia'),ontoggle(){this.open?recordAbierto.add('1dia'):recordAbierto.delete('1dia')}},
         el('summary',{},el('span',{className:'rn',textContent:'Conciertos agotados en 1 día (el mínimo)'}),el('b',{textContent:plural(u.length,'concierto','conciertos')})),
         tabla(['Gira','Lugar','Fecha'],u.sort((a,b)=>a.d.localeCompare(b.d)).map(x=>[x.g.nombre||'Gira',sitio(x.f),cuandoTxt(x.f)]))))}
@@ -3964,8 +3980,9 @@ const MENU=[['Música',[['datos','Datos'],['portadas','Portadas'],['versiones','
   ['Trayectoria',[['crono','Cronología'],['momentos','Momentos'],['eras','Eras'],['premios','Premios'],['certs','Certificaciones'],['retiro','Retirada']]],
   ['Números',[['stats','Estadísticas'],['records','Récords'],['productividad','Productividad'],['mapa','Mapa'],['curio','Curiosidades']]],
   ['Historia',[['wiki','Wiki'],['universo','Universo'],['material','Material del Universo']]],
-  ['Carrera',[['carreras','Carreras'],['revisar','Revisar']]]];
-const EN_LECTURA=['wiki','portadas','universo','crono','prensa','listas','mapa','stats','curio','carreras','versiones','bandas','giras','valoraciones','eras','records','productividad'];
+  ['Carrera',[['carreras','Carreras'],['revisar','Revisar']]],
+  ['Comparar',[['comparar','Entre carreras']]]];
+const EN_LECTURA=['wiki','portadas','universo','crono','prensa','listas','mapa','stats','curio','carreras','comparar','versiones','bandas','giras','valoraciones','eras','records','productividad'];
 function irVista(v){soloAnuales=false;vista=v;articulo=null;pintar();scrollTo(0,0)}
 function pintarMenu(){
   const grupos=MENU.map(([n,l])=>[n,l.filter(([k])=>!lector||EN_LECTURA.includes(k))]).filter(g=>g[1].length);
@@ -4201,18 +4218,22 @@ const premiados=()=>premiosDe().filter(n=>n.res==='Ganado'&&(!n.year||n.year<=S.
 const certsHoy=()=>vigentes().filter(c=>c.ref&&(!c.year||c.year<=S.hoy.slice(0,4)));
 const conciertosHechos=()=>[...girasOrden(),...festivales()].flatMap(g=>hechos(g).map(f=>({g,f})));
 const docusHoy=()=>docus().filter(d=>yaPasado(d.fecha));
+const salaDirecto=(l,palabras,tipos)=>{const x=l.filter(g=>hechos(g).length),ids=x.flatMap(g=>[g.id,...g.fechas.map(f=>f.id)]);
+  return el('div',{},el('div',{className:'x-carteles'},...x.map(g=>el('button',{onclick:()=>abrirGira(g)},g.cover?perezosa(g.cover,''):el('span',{textContent:g.nombre}),el('b',{textContent:g.nombre||'Gira'}),el('small',{textContent:plural(hechos(g).length,...palabras)})))),
+    mosaicoFotos(fotos(f=>tipos.includes(f.tipo)&&(!f.ref||ids.includes(f.ref))),'polaroid'))};
 const salas=()=>[
   ['discos','Sala de discografía',publicables().length,()=>mosaicoX(publicables().map(r=>({img:r.cover,pie:`${r.title||etiquetaTipo(r)}${anioDe(r)?' · '+anioDe(r):''}`,ver:()=>fichaLanzamiento(r)})),'vinilos')],
   ['fotos','Fotografías y sesiones',fotos(f=>f.img&&!['Logotipo','Tipografía','Vídeo'].includes(f.tipo)).length,()=>mosaicoFotos(fotos(f=>f.img&&!['Logotipo','Tipografía','Vídeo'].includes(f.tipo)),'polaroid')],
   ['videos','Sala de videoclips',videos().length,()=>el('div',{className:'x-videos'},...videos().map(videoCard))],
-  ['directo','Conciertos y giras',[...girasOrden(),...festivales()].filter(g=>hechos(g).length).length,()=>el('div',{},el('div',{className:'x-carteles'},...[...girasOrden(),...festivales()].filter(g=>hechos(g).length).map(g=>el('button',{onclick:()=>abrirGira(g)},g.cover?perezosa(g.cover,''):el('span',{textContent:g.nombre}),el('b',{textContent:g.nombre||'Gira'}),el('small',{textContent:plural(hechos(g).length,'concierto','conciertos')})))),mosaicoFotos(fotos(f=>['Concierto','Actuación','Escenario'].includes(f.tipo)),'polaroid'))],
+  ['directo','Giras y conciertos propios',girasOrden().filter(g=>hechos(g).length).length,()=>salaDirecto(girasOrden(),['concierto','conciertos'],['Concierto','Escenario'])],
+  ['festivales','Festivales',festivales().filter(g=>hechos(g).length).length,()=>salaDirecto(festivales(),['actuación','actuaciones'],['Actuación'])],
   ['premios','Sala de premios',premiados().length,()=>vitrinaPremios(premiados())],
   ['certs','Sala de certificaciones',certsHoy().length,()=>vitrinaCerts(certsHoy())],
   ['docus','Sala de documentales',docusHoy().length,()=>el('div',{className:'x-carteles'},...docusHoy().map(d=>el('button',{onclick:()=>fichaDocu(d)},d.poster?perezosa(d.poster,''):el('span',{textContent:tituloDocu(d)}),el('b',{textContent:tituloDocu(d)}),el('small',{textContent:d.plataforma||'Documental'}))))],
   ['inedito','Material inédito',S.inedito.filter(i=>i.titulo||i.img).length,()=>el('div',{className:'x-inedito'},...S.inedito.filter(i=>i.titulo||i.img).map(i=>el('article',{},i.img?el('button',{ariaLabel:'Ampliar '+i.titulo,onclick:()=>ampliar([{img:i.img,pie:i.titulo}],0)},perezosa(i.img,'')):'',el('h4',{textContent:i.titulo}),el('small',{textContent:i.tipo}),...parrafos(i.texto))))]
 ].filter(s=>s[2]);
 const imagenSala=k=>{const p=publicables().filter(r=>r.cover),g=[...girasOrden(),...festivales()].find(x=>x.cover),d=docusHoy().find(x=>x.banner||x.poster),i=S.inedito.find(x=>x.img);
-  return {discos:(p.at(-1)||{}).cover,fotos:(fotos(f=>f.img).at(-1)||{}).img,videos:(p[0]||{}).cover,directo:(g||{}).cover||(fotos(f=>f.tipo==='Concierto'&&f.img)[0]||{}).img,premios:(p[Math.floor(p.length/2)]||{}).cover,certs:(p[1]||p[0]||{}).cover,docus:d&&(d.banner||d.poster),inedito:(i||{}).img}[k]||''};
+  return {discos:(p.at(-1)||{}).cover,fotos:(fotos(f=>f.img).at(-1)||{}).img,videos:(p[0]||{}).cover,directo:(girasOrden().find(x=>x.cover)||{}).cover||(fotos(f=>f.tipo==='Concierto'&&f.img)[0]||{}).img,festivales:(festivales().find(x=>x.cover)||{}).cover||(fotos(f=>f.tipo==='Actuación'&&f.img)[0]||{}).img,premios:(p[Math.floor(p.length/2)]||{}).cover,certs:(p[1]||p[0]||{}).cover,docus:d&&(d.banner||d.poster),inedito:(i||{}).img}[k]||''};
 const conFondo=(n,src)=>{if(src)n.style.setProperty('--img',`url("${encodeURI(src)}")`);return n};
 function abrirMuseo(){
   const x=escenario('x-museo','Museo de '+artista());
@@ -4281,7 +4302,14 @@ const abrirAlbumes=()=>elegir('','Álbumes y EP',proyectos(),r=>r.cover,r=>r.tit
 /* ---------- 5 · giras ---------- */
 const directoVisible=()=>[...girasOrden(),...festivales()].filter(g=>conciertos(g).length);
 const imagenGira=g=>g.cover||(fotosDe(g.id)[0]||{}).img||'';
-const abrirEnDirecto=()=>elegir('','En directo',directoVisible(),imagenGira,g=>g.nombre||(g.tipo==='gira'?'Gira':'Festival'),g=>`${g.tipo==='gira'?'Gira':'Festival'} · ${plural(conciertos(g).length,'fecha','fechas')}`,abrirGira);
+function abrirEnDirecto(){
+  const x=escenario('x-elegir ','En directo');
+  x.cuerpo.append(el('h2',{textContent:'En directo'}),...[['Conciertos propios','gira','Gira'],['Festivales','festival','Festival']].flatMap(([titulo,tipo,palabra])=>{
+    const l=directoVisible().filter(g=>g.tipo===tipo);
+    return l.length?[el('h3',{textContent:titulo}),el('div',{className:'x-carteles grandes'},...l.map(g=>el('button',{onclick:()=>abrirGira(g)},imagenGira(g)?perezosa(imagenGira(g),''):el('span',{textContent:g.nombre||palabra}),el('b',{textContent:g.nombre||palabra}),
+      el('small',{textContent:`${palabra} · ${plural(conciertos(g).length,'fecha','fechas')}`}))))]:[];
+  }));
+}
 const FOTOS_GIRA=[['El escenario',['Escenario']],['El vestuario',['Vestuario y peinado']],['Ciudades y recintos',['Ciudad o recinto']],['Las actuaciones',['Actuación','Concierto']],['Carteles de cada ciudad',['Cartel de ciudad']],['Entradas y promoción',['Entradas y promoción']]];
 const refsGira=g=>[g.id,...g.fechas.map(f=>f.id)];
 function abrirConcierto(g,f){
@@ -4336,15 +4364,14 @@ function abrirGira(g){
 
 /* ---------- 6 · vitrina ---------- */
 const claveTrofeo=(gala,anio)=>llana(gala)+(anio?'|'+anio:'');
-const bibliotecas=()=>[S.trofeos||{},...otras().map(c=>c.datos.trofeos||{})];
+const bibliotecas=()=>[S.trofeos||{}];
 function trofeoDe(gala,anio){
   for(const k of [claveTrofeo(gala,anio),claveTrofeo(gala)])for(const b of bibliotecas())if(b[k])return b[k];
   return '';
 }
-/* la biblioteca se escribe en todas las carreras para que no se pierda con ninguna */
 function ponerTrofeo(k,img){
-  [S,...otras().map(c=>c.datos)].forEach(d=>{d.trofeos=d.trofeos||{};img?d.trofeos[k]=img:delete d.trofeos[k]});
-  guardarCopias();
+  S.trofeos=S.trofeos||{};img?S.trofeos[k]=img:delete S.trofeos[k];
+  cambio();
 }
 const SVG_COPA='<path d="M30 10h40v22c0 16-9 26-20 26S30 48 30 32z"/><path d="M30 16H16c0 16 7 22 17 22M70 16h14c0 16-7 22-17 22" style="fill:none" stroke-width="5"/><path d="M45 57h10v14H45zM32 71h36v8H32zM26 81h48v12H26z"/>';
 const SVG_ESTRELLA='<path d="M50 6l10 24 26 2-20 17 6 26-22-14-22 14 6-26-20-17 26-2z"/><path d="M45 66h10v12H45zM26 80h48v13H26z"/>';
@@ -4402,9 +4429,9 @@ function cuerpoCapitulo(c){
   const tit=noticias().filter(n=>dentro(n.fecha)&&(n.titular||'').trim()),dec=declaraciones().filter(n=>dentro(n.fecha));
   const hitos=cronologia().filter(h=>h.f.length===10&&dentro(h.f)&&h.cat!=='Directo');
   const pr=premiados().filter(n=>dentro(S.premioFecha[clavePremio(n)])||(!S.premioFecha[clavePremio(n)]&&c.desde&&n.year>=c.desde.slice(0,4)&&n.year<=(c.hasta||S.hoy).slice(0,4)));
-  const conc=conciertosHechos().filter(({f})=>dentro(f.fecha)),asis=sumaN(conc.map(x=>cuentas(x.f).asistencia));
+  const enCap=conciertosHechos().filter(({f})=>dentro(f.fecha)),conc=enCap.filter(esPropio),enFest=enCap.length-conc.length,asis=sumaN(conc.map(x=>cuentas(x.f).asistencia));
   const d=c.docu&&docus().find(x=>x.id===c.docu);
-  const datos=[rel.length?`${plural(rel.length,'lanzamiento','lanzamientos')} y ${plural(temas.length,'canción','canciones')}, que hoy suman ${corto(suma(temas,'streams'))} de streams.`:'',conc.length?`${plural(conc.length,'concierto','conciertos')}${asis!==null?` ante ${miles(asis)} personas`:''}.`:''].filter(Boolean).join(' ');
+  const datos=[rel.length?`${plural(rel.length,'lanzamiento','lanzamientos')} y ${plural(temas.length,'canción','canciones')}, que hoy suman ${corto(suma(temas,'streams'))} de streams.`:'',conc.length?`${plural(conc.length,'concierto propio','conciertos propios')}${asis!==null?` ante ${miles(asis)} personas`:''}.`:'',enFest?`${plural(enFest,'actuación en festivales','actuaciones en festivales')}.`:''].filter(Boolean).join(' ');
   return [...parrafos(c.texto),datos?el('p',{className:'x-dato',textContent:datos}):'',
     rel.length?mosaicoX(rel.map(r=>({img:r.cover,pie:r.title||etiquetaTipo(r),ver:()=>fichaLanzamiento(r)})),'chico'):'',ft.length?mosaicoFotos(ft,'polaroid'):'',
     vids.length?el('div',{className:'x-videos'},...vids.map(videoCard)):'',
@@ -4523,7 +4550,7 @@ function verMaterial(app){
   app.append(plegable('inedito',`Material inédito (${S.inedito.length})`,()=>[el('div',{className:'tools'},boton('+ Material',()=>{S.inedito.push({id:uid('i'),titulo:'',tipo:'Canción descartada',texto:'',img:''});repintar()})),
     ...S.inedito.map(x=>el('div',{className:'card'},el('div',{className:'head'},subirImagen(x,'img','Imagen',1200),el('div',{className:'info'},entrada_(x,'titulo','Título'),selSimple(TIPOS_INEDITO,x.tipo,v=>{x.tipo=v;cambio()},'Tipo de material'),
       selSimple([['','No es de ningún proyecto'],...titulados().map(r=>[r.id,r.title||r.type])],x.ref||'',v=>{x.ref=v;cambio()},'Proyecto del material'),area(x,'texto','Qué era y por qué se quedó fuera'),el('div',{className:'tools'},boton('Borrar',()=>borrar(S.inedito,S.inedito.indexOf(x),x.titulo),'Borrar material'))))))]));
-  app.append(plegable('trofeos','Biblioteca de trofeos (vale para todas las carreras)',()=>{
+  app.append(plegable('trofeos','Biblioteca de trofeos de esta carrera',()=>{
     const g=galas().filter(x=>x.name);
     return g.length?g.map(x=>{const anios=[...new Set(x.ediciones.filter(e=>llenas(e).some(n=>n.res==='Ganado')).map(e=>String(e.year||'')).filter(Boolean))];
       return el('div',{},el('b',{textContent:x.name}),el('div',{className:'x-huecos'},huecoTrofeo(x.name),...anios.map(a=>huecoTrofeo(x.name,a))))}):[vacioTxt('Aparecerán las galas que apuntes en Premios.')];
