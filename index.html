@@ -202,7 +202,7 @@ button.abrir{display:block;width:100%;padding:0;border:0;background:none}
 .certvista{margin:14px 0 8px}.certvista button[aria-pressed="true"]{background:#111;color:#fff}
 .cert{display:flex;align-items:center;gap:10px;margin-top:10px}.cert>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.cert.superada>span{opacity:.5}
 .galardon{flex:none;display:inline-block;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#111 0 10%,#fff 11% 14%,#333 15% 30%,transparent 31%),conic-gradient(var(--a),var(--b),var(--a),var(--b),var(--a))}
-.cert select,.cert input{flex:none}@media(max-width:560px){.cert{flex-wrap:wrap}.cert>span:nth-child(2){flex-basis:calc(100% - 50px)}}.anio{margin-top:12px}.anio summary{font-weight:700;cursor:pointer}.mom{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:8px;margin-top:10px;align-items:start}.mom input,.mom textarea{min-width:0;width:100%;box-sizing:border-box}.mom textarea{min-height:64px;resize:vertical;font:inherit}.lote{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,1.2fr) auto auto;gap:6px;align-items:center;margin-top:10px}.lote>*{min-width:0}.lote input,.lote select{width:100%}.lote label{display:flex;align-items:center;gap:3px;white-space:nowrap}.lote label input{width:62px}.lote .estado{grid-column:1/-1;opacity:.7}.lote .estado:empty{display:none}@media(max-width:560px){.lote{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lote .certobra{grid-column:1/-1}}.card textarea{width:100%;min-height:90px;box-sizing:border-box}#nube button,.nubedlg button{color:var(--ink,#111)}.fmdlg.nubedlg{padding:18px 20px;width:min(440px,92vw)}.nubedlg input{width:100%;box-sizing:border-box}.nubedlg .tools{justify-content:flex-end;gap:8px;margin-top:12px}.orden{display:flex;flex-direction:column;gap:4px}.orden button:disabled{opacity:.3}.galardon.Plata{--a:#7d7d7d;--b:#d6d6d6}.galardon.Multiplatino{--a:#7f7ab0;--b:#efedff}.galardon.Oro{--a:#c79a1e;--b:#ffe89a}.galardon.Platino{--a:#9aa3ad;--b:#eef1f4}.galardon.Diamante{--a:#6fc4e8;--b:#e8fbff}
+.cert select,.cert input{flex:none}@media(max-width:560px){.cert{flex-wrap:wrap}.cert>span:nth-child(2){flex-basis:calc(100% - 50px)}}.anio{margin-top:12px}.anio summary{font-weight:700;cursor:pointer}.mom{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:8px;margin-top:10px;align-items:start}.mom input,.mom textarea{min-width:0;width:100%;box-sizing:border-box}.mom textarea{min-height:64px;resize:vertical;font:inherit}.lote{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,1.2fr) auto auto;gap:6px;align-items:center;margin-top:10px}.lote>*{min-width:0}.lote input,.lote select{width:100%}.lote label{display:flex;align-items:center;gap:3px;white-space:nowrap}.lote label input{width:62px}.lote .estado{grid-column:1/-1;opacity:.7}.lote .estado:empty{display:none}@media(max-width:560px){.lote{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lote .certobra{grid-column:1/-1}}.card textarea{width:100%;min-height:90px;box-sizing:border-box}#nube button,.nubedlg button{color:var(--ink,#111)}.fmdlg.nubedlg{padding:18px 20px;width:min(440px,92vw)}.nubedlg input{width:100%;box-sizing:border-box}.nubedlg .tools{justify-content:flex-end;gap:8px;margin-top:12px}.lector #exportar,.lector label.btn,.lector #vincular,.lector #cero,.lector #fallo,.lector #pendiente,.lector #aviso{display:none!important}.orden{display:flex;flex-direction:column;gap:4px}.orden button:disabled{opacity:.3}.galardon.Plata{--a:#7d7d7d;--b:#d6d6d6}.galardon.Multiplatino{--a:#7f7ab0;--b:#efedff}.galardon.Oro{--a:#c79a1e;--b:#ffe89a}.galardon.Platino{--a:#9aa3ad;--b:#eef1f4}.galardon.Diamante{--a:#6fc4e8;--b:#e8fbff}
 .vitrina{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px}
 .vitrina>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;overflow-wrap:anywhere}.vitrina .galardon{width:88px;height:88px}
 .ventanita{border:1px solid #ccc;border-radius:10px;padding:18px;max-width:min(420px,90vw)}.ventanita::backdrop{background:#0007}
@@ -245,15 +245,16 @@ button.abrir{display:block;width:100%;padding:0;border:0;background:none}
 function semilla(){return enBlanco()}
 
 /* ---------- guardado ---------- */
-let db,S,timer,handle=null,permiso=false,cola=Promise.resolve();
+let lector=false,db,S,timer,handle=null,permiso=false,cola=Promise.resolve();
 const $=s=>document.querySelector(s);
 const aviso=m=>$('#aviso').textContent=m;
 const abrir=()=>new Promise((ok,no)=>{const r=indexedDB.open('discografia',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const leer=k=>new Promise((ok,no)=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const escribir=(k,v)=>new Promise((ok,no)=>{const x=db.transaction('kv','readwrite');x.objectStore('kv').put(v,k);x.oncomplete=()=>ok();x.onerror=x.onabort=()=>no(x.error)});
-function cambio(){if(vista==='datos')pintarTexto();pintarFiltro();aviso('Guardando…');clearTimeout(timer);timer=setTimeout(guardar,300)}
+function cambio(){if(lector){pintarFiltro();return}if(vista==='datos')pintarTexto();pintarFiltro();aviso('Guardando…');clearTimeout(timer);timer=setTimeout(guardar,300)}
 function guardar(){
   clearTimeout(timer);timer=null;
+  if(lector)return;
   cola=cola.then(async()=>{
     await escribir('datos',S);
     programarNube();
@@ -594,7 +595,7 @@ function verPrimeros(app){
     elegir('Dato',primDato,[['streams','Streams'],['views','Views en YT']],v=>primDato=v),
     el('label',{},'Primeros días',el('input',{type:'number',min:1,max:3650,value:primDias,ariaLabel:'Cuántos primeros días',onchange(){primDias=Math.max(1,parseInt(this.value)||30);pintar()}})),
     ...[7,30,90,365].map(n=>el('button',{className:'sm',textContent:n+' días',ariaPressed:String(primDias===n),onclick(){primDias=n;pintar()}}))),
-    el('p',{textContent:'≈ es una estimación entre guardados. Si sabes la cifra real, escríbela en su casilla y manda sobre lo demás.'}));
+    el('p',{textContent:lector?'≈ es una estimación entre guardados.':'≈ es una estimación entre guardados. Si sabes la cifra real, escríbela en su casilla y manda sobre lo demás.'}));
   const l=primerosDias(),max=Math.max(0,...l.map(x=>x.v||0));
   if(!l.length)caja.append(el('p',{textContent:'No hay lanzamientos de este tipo con fecha.'}));
   let puesto=0;
@@ -604,7 +605,7 @@ function verPrimeros(app){
     caja.append(el('div',{className:'primero'},el('b',{textContent:x.v!=null?++puesto+'.':''}),
       el('div',{},el('span',{textContent:`${x.nombre} · ${fecha(x.f,true)}`}),barra),
       el('strong',{textContent:texto}),
-      el('input',{value:x.escrito||'',placeholder:'Cifra real',ariaLabel:`Cifra real de ${x.nombre} a los ${primDias} días`,onchange(){
+      lector?'':el('input',{value:x.escrito||'',placeholder:'Cifra real',ariaLabel:`Cifra real de ${x.nombre} a los ${primDias} días`,onchange(){
         const h=x.obj.hitos=x.obj.hitos||{},v=this.value.trim();
         if(v&&!numero(v)){this.value=x.escrito||'';return avisar('Escribe la cifra como 5M, 800K o 1200.')}
         if(v)h[x.clave]=v;else delete h[x.clave];
@@ -670,8 +671,7 @@ function verStats(app){
     h2('Streams por lanzamiento'),barras(rel.map(r=>[r.title,suma(pistas(r),'streams')])),
     h2('Popularidad por país (sobre 100)'),barras(paisesOrden().map(p=>[p[0],numero(p[1])]),String,100),
     h2('Evolución'),linea_('streams','Streams totales'),linea_('views','Views totales'),linea_('oyentes','Oyentes mensuales'),linea_('subs','Suscriptores'));
-  reglasConteo(app);
-  cifrasAntiguas(app);
+  if(!lector){reglasConteo(app);cifrasAntiguas(app)}
   const f=Object.keys(S.historial).sort();
   if(f.length)app.append(h2('Historial guardado (pulsa una fecha para verla)'),...f.map(registro));
 }
@@ -682,7 +682,7 @@ function registro(d){
   det.append(el('p',{textContent:`Oyentes mensuales: ${h.oyentes?corto(h.oyentes):'-'} · Suscriptores YT: ${h.subs?corto(h.subs):'-'}`}));
   if(h.songs)det.append(tabla(['Canción','Streams','Views YT'],Object.entries(h.songs).map(([id,v])=>[nombres.get(id)||'(canción borrada)',v[0]||'-',v[1]||'-'])));
   else det.append(el('p',{textContent:`Registro antiguo, solo con totales: ${corto(h.streams||0)} de streams y ${corto(h.views||0)} de views.`}));
-  det.append(el('div',{className:'tools'},
+  if(!lector)det.append(el('div',{className:'tools'},
     el('button',{textContent:'Editar',onclick(){antigua=d;pegado=null;pintar();document.querySelector('input[aria-label="Fecha de las cifras antiguas"]').scrollIntoView({block:'center'})}}),
     el('button',{textContent:'Borrar',async onclick(){if(await preguntar('¿Borrar el registro del '+fecha(d,true)+'?','Borrar')){delete S.historial[d];pintar();cambio()}}})));
   return det;
@@ -1849,9 +1849,9 @@ function verPortadas(app){
   lista.forEach(r=>{const a=esISO(r.date)?r.date.slice(0,4):'Sin fecha';(anios.get(a)||anios.set(a,[]).get(a)).push(r)});
   anios.forEach((rs,a)=>muro.append(el('h3',{textContent:a}),el('div',{className:'rejilla'},...rs.map(r=>{
     const titulo=r.title||r.type;
-    const foto=el('button',{className:'foto',ariaLabel:r.cover?'Ver '+titulo:'Poner portada a '+titulo,title:titulo,
-      onclick(){if(r.cover)fichaLanzamiento(r);else{destino=r;$('#img').click()}}},
-      r.cover?el('img',{src:r.cover,alt:'Portada de '+titulo}):el('span',{},el('b',{textContent:titulo}),el('small',{textContent:'+ Portada'})));
+    const foto=el('button',{className:'foto',ariaLabel:r.cover||lector?'Ver '+titulo:'Poner portada a '+titulo,title:titulo,
+      onclick(){if(r.cover||lector)fichaLanzamiento(r);else{destino=r;$('#img').click()}}},
+      r.cover?el('img',{src:r.cover,alt:'Portada de '+titulo}):el('span',{},el('b',{textContent:titulo}),el('small',{textContent:lector?'':'+ Portada'})));
     return el('figure',{className:r.type==='Album'?'grande':''},foto,
       el('figcaption',{},el('b',{textContent:titulo}),el('small',{textContent:`${r.type==='Album'?'Álbum':r.type}${esISO(r.date)?' · '+fecha(r.date):''} · ${corto(suma(pistas(r),'streams'))} streams`}),criticas(r).filter(c=>c.nota).map(c=>el('small',{className:'sello',textContent:`${c.medio||'Crítica'}: ${c.nota}`}))[0]||''));
   }))));
@@ -2055,7 +2055,7 @@ function ventana(app,y){
 let vista='datos';
 function pintar(){
   const y=scrollY,app=$('#app'),yVentana=$('dialog.alta')?.scrollTop||0;app.replaceChildren();pintarFiltro();
-  $('#nav').replaceChildren(...[['datos','Datos'],['portadas','Portadas'],['momentos','Momentos'],['directo','Directo'],['docus','Documentales'],['premios','Premios'],['certs','Certificaciones'],['stats','Estadísticas'],['curio','Curiosidades'],['wiki','Wiki'],['retiro','Retirada'],['carreras','Carreras']].map(([v,n])=>el('button',{textContent:n,ariaCurrent:String(vista===v),onclick(){soloAnuales=false;vista=v;articulo=null;pintar();scrollTo(0,0)}})));
+  $('#nav').replaceChildren(...[['datos','Datos'],['portadas','Portadas'],['momentos','Momentos'],['directo','Directo'],['docus','Documentales'],['premios','Premios'],['certs','Certificaciones'],['stats','Estadísticas'],['curio','Curiosidades'],['wiki','Wiki'],['retiro','Retirada'],['carreras','Carreras']].filter(([k])=>!lector||['wiki','portadas','stats','curio','carreras'].includes(k)).map(([v,n])=>el('button',{textContent:n,ariaCurrent:String(vista===v),onclick(){soloAnuales=false;vista=v;articulo=null;pintar();scrollTo(0,0)}})));
   document.body.classList.toggle('enwiki',vista==='wiki');
   document.title=$('h1').textContent=S.artista||'Noah';
   if(vista==='stats')return verStats(app);
@@ -2173,7 +2173,7 @@ const nuevoId=()=>'k'+Math.random().toString(36).slice(2,10);
 const clonar=d=>JSON.parse(JSON.stringify(d));
 const otras=()=>copias.filter(c=>c.id!==S.copiaId);
 const paquete=()=>otras().length?{...S,carreras:otras()}:S;
-const guardarCopias=()=>escribir('copias',copias).then(()=>programarNube());
+const guardarCopias=()=>lector?Promise.resolve():escribir('copias',copias).then(()=>programarNube());
 function archivar(){
   if(!hayDatos(S))return null;
   S.copiaId=S.copiaId||nuevoId();
@@ -2224,14 +2224,14 @@ function verCarreras(app){
       if(c.actual)cambio();else guardarCopias().then(()=>guardar());
       pintar();
     }});
-    app.append(el('div',{className:'card carrera'},el('label',{},c.actual?'Nombre · en uso ahora':'Nombre',nom),
+    app.append(el('div',{className:'card carrera'},lector?el('p',{},el('b',{textContent:nombreDe(c.datos)}),c.actual?' · la que estás viendo':''):el('label',{},c.actual?'Nombre · en uso ahora':'Nombre',nom),
       el('p',{textContent:`${m.hoy?'Hasta el '+fecha(m.hoy,true)+' · ':''}${plural(m.lanzamientos,'lanzamiento','lanzamientos')} · ${enCifra('streams',m.streams)} streams · ${enCifra('views',m.views)} views · ${plural(m.premios,'premio','premios')}`}),
       ...(c.actual?[]:[el('div',{className:'tools'},
         el('button',{textContent:'Abrir',async onclick(){
-          if(!await preguntar(`Se abre «${m.nombre}». La carrera que tienes ahora se queda guardada en esta lista.`,'Abrir'))return;
+          if(!lector&&!await preguntar(`Se abre «${m.nombre}». La carrera que tienes ahora se queda guardada en esta lista.`,'Abrir'))return;
           await sustituirTodo(clonar(c.datos));
         }}),
-        el('button',{textContent:'Borrar',async onclick(){
+        lector?'':el('button',{textContent:'Borrar',async onclick(){
           if(!await preguntar(`Se borra «${m.nombre}» para siempre.`,'Borrar'))return;
           copias=copias.filter(x=>x.id!==c.id);await guardarCopias();pintar();guardar();
         }}))])));
@@ -2330,7 +2330,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-01 b';
+const VERSION='2027-01-01 c';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
@@ -2359,7 +2359,7 @@ const clave=()=>claveEnMemoria||claveNube();
 async function rpc(f,args){
   const h={apikey:NUBE.llave,'Content-Type':'application/json'};
   if(NUBE.llave.startsWith('eyJ'))h.Authorization='Bearer '+NUBE.llave;
-  const r=await fetch(NUBE.url.replace(/\/+$/,'')+'/rest/v1/rpc/disco_'+f,{method:'POST',headers:h,body:JSON.stringify({clave:clave(),...args})});
+  const r=await fetch(NUBE.url.replace(/\/+$/,'')+'/rest/v1/rpc/disco_'+f,{method:'POST',headers:h,body:JSON.stringify(f.startsWith('publico')?{...args}:{clave:clave(),...args})});
   const t=await r.text();
   if(!r.ok){
     if(t.includes('CLAVE_INCORRECTA'))throw new Error('CLAVE');
@@ -2476,7 +2476,10 @@ function ventanaNube(...hijos){
 function pedirClave(){
   const campo=el('input',{type:'password',ariaLabel:'Clave',autocomplete:'current-password'});
   const d=ventanaNube(el('p',{textContent:'Tu clave (la que pusiste en Supabase). Se recuerda en este dispositivo.'}),campo,
-    el('div',{className:'tools'},boton('Cancelar',()=>d.close(),'Cancelar'),boton('Entrar',()=>{const v=campo.value;if(!v)return;claveEnMemoria=v;claveNube(v);d.close();sincronizar()},'Entrar')));
+    el('div',{className:'tools'},boton('Cancelar',()=>d.close(),'Cancelar'),boton('Entrar',async()=>{const v=campo.value;if(!v)return;claveEnMemoria=v;d.close();
+      if(!lector){claveNube(v);sincronizar();return}
+      try{await rpc('version');claveNube(v);location.reload()}
+      catch(e){claveEnMemoria='';if(e.message!=='CLAVE')apuntarFallo('nube',e.message);avisar(e.message==='CLAVE'?'Clave incorrecta.':'No puedo comprobar la clave ahora.')}},'Entrar')));
   campo.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();d.querySelector('[aria-label="Entrar"]').click()}};
 }
 async function verCopiasNube(){
@@ -2496,12 +2499,33 @@ async function arrancarNube(){
   addEventListener('online',sincronizar);
   addEventListener('visibilitychange',()=>{if(!timer)sincronizar()});
   estadoNube('Conectando con la nube…');
-  if(!clave())pedirClave();
   await sincronizar();
+}
+
+/* ---------- modo lectura: sin clave se ve lo de la nube y no se guarda nada ---------- */
+async function arrancarLector(){
+  lector=true;document.body.classList.add('lector');
+  S=enBlanco();preparar();vista='wiki';pintar();
+  const barra=t=>{$('#nube').hidden=false;$('#nube').replaceChildren(el('span',{textContent:t}),boton('Entrar con clave',pedirClave,'Entrar con clave'))};
+  barra('Modo lectura · cargando…');
+  try{
+    const r=await rpc('publico');
+    if(!r){barra('Modo lectura · todavía no hay nada guardado.');return}
+    const faltan=new Set();recorrer(r.datos,v=>{if(v.startsWith('img:'))faltan.add(v.slice(4));return v});
+    const fotos=new Map(),l=[...faltan];
+    for(let i=0;i<l.length;i+=5)Object.entries(await rpc('publico_img',{cuales:l.slice(i,i+5)})).forEach(([id,d])=>fotos.set(id,d));
+    const {carreras,...datos}=recorrer(r.datos,v=>v.startsWith('img:')?fotos.get(v.slice(4))||'':v);
+    copias=carreras||[];S=datos;preparar();pintar();
+    barra('Modo lectura');
+  }catch(e){
+    apuntarFallo('lectura',e.message);
+    barra(e.codigo==='PGRST202'?'Modo lectura sin activar: falta ejecutar supabase-3.sql.':'Modo lectura · no puedo cargar los datos ahora. Recarga más tarde.');
+  }
 }
 
 /* ---------- arranque ---------- */
 (async()=>{
+  if(NUBE.url&&!clave())return arrancarLector();
   try{
     db=await abrir();S=await leer('datos');copias=await leer('copias')||[];
     /* lo que se borró con «Empezar de cero» antes de existir el historial */

@@ -118,6 +118,21 @@ end $$;
 
 grant execute on function public.disco_img_ids(text), public.disco_img_subir(text, text, text), public.disco_img_leer(text, text[]) to anon, authenticated;
 
+-- Modo lectura: sin clave se puede VER lo guardado, no cambiarlo. Las copias antiguas siguen siendo privadas.
+create or replace function public.disco_publico() returns jsonb
+language sql security definer set search_path = '' as $$
+  select jsonb_build_object('datos', datos) from public.disco_estado where id = 1;
+$$;
+
+create or replace function public.disco_publico_img(cuales text[]) returns jsonb
+language sql security definer set search_path = '' as $$
+  select coalesce(jsonb_object_agg(i.id, i.dato), '{}'::jsonb)
+  from public.disco_img i, public.disco_estado e
+  where i.id = any(cuales) and e.id = 1 and position(i.id in e.datos::text) > 0;
+$$;
+
+grant execute on function public.disco_publico(), public.disco_publico_img(text[]) to anon, authenticated;
+
 -- TU CLAVE (cambia solo el texto entre comillas de la primera línea)
 do $$
 declare mi_clave text := 'PON-AQUI-TU-CLAVE';
