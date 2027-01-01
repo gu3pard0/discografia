@@ -972,7 +972,7 @@ function verPremios(app){
     g.ediciones.sort(porAnio);
     const nom=campo(g.name,v=>g.name=v,'Nombre de la gala');
     nom.onblur=()=>{if(galas().every((x,n)=>x===S.galas[n]))return;const f=()=>setTimeout(pintar);pulsado?addEventListener('pointerup',f,{once:true}):f()};
-    const card=el('div',{className:'card'},el('label',{},'Gala',nom),!g.name?'':!lector?el('div',{className:'x-huecos gala-img'},huecoImagen(claveTrofeo(g.name),g.name,'Imagen')):imagenComun(claveTrofeo(g.name))?el('img',{className:'gala-vista',src:imagenComun(claveTrofeo(g.name)),alt:'Premio de '+g.name}):'');
+    const card=el('div',{className:'card'},el('label',{},'Gala',nom),lector||!g.name?'':rotulo('Importancia en la Wiki ',selSimple(NIVEL_GALA,String(g.peso||''),v=>{g.peso=v;cambio()},'Importancia de '+g.name)),!g.name?'':!lector?el('div',{className:'x-huecos gala-img'},huecoImagen(claveTrofeo(g.name),g.name,'Imagen')):imagenComun(claveTrofeo(g.name))?el('img',{className:'gala-vista',src:imagenComun(claveTrofeo(g.name)),alt:'Premio de '+g.name}):'');
     g.ediciones.forEach((e,k)=>{
       const anio=el('input',{value:e.year,inputMode:'numeric',maxLength:4,placeholder:'ej. 2026',ariaLabel:'Año de la gala',onchange(){
         const v=this.value.trim();e.year=/^(19|20|21)\d\d$/.test(v)?v:'';this.value=e.year;cambio();
@@ -1385,7 +1385,7 @@ function capitulo(anio){
   if(pr.length){
     const g=pr.filter(n=>n.res==='Ganado'),p=pr.filter(n=>n.res==='Pendiente').length;
     const sola=pr.length===1;
-    const ganadas=lista(g.map(n=>`${n.cat||'un premio'} en ${n.gala} por ${comillas(obraDe(n))}`));
+    const ganadas=lista([...g].sort((a,b)=>porImportancia(a.g,b.g)).map(n=>`${n.cat||'un premio'} en ${n.gala} por ${comillas(obraDe(n))}`));
     frases.push(g.length===pr.length?`En las galas de ${anio} ganó ${ganadas}.`
       :`En las galas de ${anio} recibió ${plural(pr.length,'nominación','nominaciones')}${g.length?`, de las que ganó ${g.length===1?'una':g.length}: ${ganadas}`:p===pr.length?', todavía por resolver':sola?', que no llegó a ganar':', sin llegar a ganar ninguna'}.`);
   }
@@ -1446,7 +1446,7 @@ function fichaCancion(t){
 }
 
 function verWiki(app){
-  app.append(selectorWiki(),editorWiki());
+  app.append(selectorWiki(),editorPerfil(),editorWiki());
   if(S.wikiModo==='enciclo')return verEnciclopedia(app);
   const nombre=S.artista||'Noah',rel=titulados(),c=canciones(),pr=premiosDe();
   const st=suma(c,'streams'),vi=suma(c,'views');
@@ -1513,7 +1513,7 @@ function verWiki(app){
     if(hitosCifra.length)filas.push(rec('Club de los 100M de views',lista(hitosCifra)));
     sec('Récords',el('div',{},...filas),el('div',{className:'podium'},...porStreams.slice(0,3).map((t,i)=>el('button',{className:'pod',onclick:()=>fichaCancion(t)},el('span',{textContent:'#'+(i+1)}),el('b',{textContent:t.streams||'0'}),el('div',{textContent:t.name})))));
   }
-  if(pr.length)sec('Premios',el('p',{textContent:resumenPremios(pr)+'.'}),...galas().filter(g=>g.ediciones.some(e=>llenas(e).length)).flatMap(g=>{
+  if(pr.length)sec('Premios',el('p',{textContent:resumenPremios(pr)+'.'}),...galas().filter(g=>g.ediciones.some(e=>llenas(e).length)).sort(porImportancia).flatMap(g=>{
     const l=pr.filter(n=>n.g===g);
     return [el('h5',{textContent:`${g.name||'Gala'} · ${resumenPremios(l)}`}),tabla(['Año','Categoría','Obra','Resultado'],l.map(n=>[n.year||'-',n.cat||'-',obraDe(n),n.res]))];
   }));
@@ -1543,6 +1543,42 @@ function verWiki(app){
     ...secciones.map(([,s])=>s)));
 }
 
+
+/* ---------- ficha personal, como la de una enciclopedia ---------- */
+const PERFIL=[['nombreReal','Nombre de nacimiento'],['lugar','Lugar de nacimiento'],['nacionalidad','Nacionalidad'],['residencia','Residencia'],['ocupacion','Ocupación (cantante, compositor…)'],
+  ['generos','Géneros'],['instrumentos','Instrumentos'],['voz','Tipo de voz'],['sellos','Discográficas'],['relacionados','Artistas relacionados'],['web','Sitio web'],['redes','Redes sociales']];
+const dato=k=>String((S.perfil||{})[k]||'').trim();
+const edadEn=()=>esISO(S.nacimiento)&&S.nacimiento<S.hoy?+S.hoy.slice(0,4)-+S.nacimiento.slice(0,4)-(S.hoy.slice(5)<S.nacimiento.slice(5)?1:0):null;
+let abiertaPerfil=false;
+function editorPerfil(){
+  if(lector)return '';
+  S.perfil=S.perfil||{};
+  const caja=el('details',{className:'card',open:abiertaPerfil},el('summary',{textContent:'Datos personales (ficha de la Wiki)'}),
+    el('p',{textContent:'Lo que dejes en blanco no sale.'}),
+    rotulo('Fecha de nacimiento',el('input',{type:'date',value:S.nacimiento||'',ariaLabel:'Fecha de nacimiento del artista',onchange(){S.nacimiento=this.value;cambio()}})),
+    ...PERFIL.map(([k,n])=>rotulo(n,el('input',{value:S.perfil[k]||'',ariaLabel:n,oninput(){S.perfil[k]=this.value;cambio()}}))),
+    el('div',{className:'tools'},boton('Ver en la Wiki',()=>{abiertaPerfil=false;pintar()},'Actualizar la ficha')));
+  caja.addEventListener('toggle',()=>abiertaPerfil=caja.open);
+  return caja;
+}
+/* primero lo que más pesa: los Grammy, después los demás según su importancia */
+const PESOS=[[/latin.*grammy|grammy.*latin/,95],[/grammy/,100],[/oscar|premios de la academia/,94],[/globos? de oro|golden globe/,90],[/emmy/,88],[/billboard.*latin/,75],[/billboard/,85],
+  [/latin american music/,62],[/american music/,82],[/brit\b/,80],[/goya/,79],[/mtv.*(vma|video music)/,78],[/mtv/,70],[/lo nuestro/,65],[/los 40|40 principales|los40/,60],[/odeon/,58],[/juventud/,55],[/kids|nickelodeon/,30]];
+const NIVEL_GALA=[['','Automática'],['100','Máxima'],['75','Alta'],['50','Media'],['20','Baja']];
+const pesoGala=g=>+g.peso||(PESOS.find(x=>x[0].test(llana(g.name||'')))||[0,40])[1];
+const ganadasDe=g=>g.ediciones.flatMap(llenas).filter(n=>n.res==='Ganado').length;
+const porImportancia=(a,b)=>pesoGala(b)-pesoGala(a)||ganadasDe(b)-ganadasDe(a)||String(a.name).localeCompare(String(b.name),'es');
+const premiosDestacados=pr=>[...new Set(pr.filter(n=>n.res==='Ganado').map(n=>n.g))].sort(porImportancia).slice(0,5)
+  .map(g=>({gala:g.name||'Gala',n:pr.filter(x=>x.g===g&&x.res==='Ganado').length}));
+const fraseDestacados=pr=>{const l=premiosDestacados(pr);return l.length?` Entre sus galardones destacan los obtenidos en ${lista(l.map(x=>`${x.gala} (${x.n})`))}.`:''};
+function mejorPuesto(ids){const l=listasDe(...ids).filter(x=>x.d.pico);return l.length?`N.º ${l[0].d.pico} (${nombreLista(l[0].e)})`:'—'}
+const certsDe=ids=>vigentes(...ids).sort((a,b)=>peso(b)-peso(a)||porPais(a,b)).map(c=>`${c.pais}: ${nivelTxt(c)}`).join(', ')||'—';
+/* videografía y colaboraciones salen de las canciones, en orden de salida */
+const porSalida=l=>{const m=salidas();return [...l].sort((a,b)=>(m.get(a)||'9999').localeCompare(m.get(b)||'9999'))};
+const conVideo=()=>porSalida(canciones().filter(t=>t.name&&(t.video||numero(t.views))));
+const colaboraciones=()=>porSalida(canciones().filter(t=>t.name&&esColab(t)));
+const anioSalida=t=>{const f=salidas().get(t);return f?f.slice(0,4):'—'};
+const enlaceWeb=t=>/^https?:\/\/\S+$/i.test(t)?el('a',{href:t,target:'_blank',rel:'noopener noreferrer',textContent:t}):t;
 
 /* ---------- wiki: versión enciclopedia ---------- */
 let articulo=null;
@@ -1581,7 +1617,7 @@ function indice(secciones){
 }
 const celdaObra=n=>n.ref&&n.ref!=='artista'&&(lanzamiento(n.ref)||cancion(n.ref))?link(n.ref,obraDe(n)):obraDe(n);
 function tablasPremios(l,conObra){
-  return [...new Set(l.map(n=>n.g))].flatMap(g=>[el('h3',{textContent:g.name||'Gala'}),
+  return [...new Set(l.map(n=>n.g))].sort(porImportancia).flatMap(g=>[el('h3',{textContent:g.name||'Gala'}),
     tablaW(['Año','Categoría',...(conObra?['Trabajo nominado']:[]),'Resultado'],l.filter(n=>n.g===g).map(n=>[n.year||'—',n.cat||'—',...(conObra?[celdaObra(n)]:[]),{res:n.res}]))]);
 }
 
@@ -1647,17 +1683,35 @@ function verEnciclopedia(app){
     const obra=[[al.length,'álbum','álbumes'],[eps.length,'EP','EPs'],[si.length,'sencillo','sencillos']].filter(x=>x[0]).map(x=>plural(...x));
     const desde=primero?(retirado()?' activo desde '+anioDe(primero)+' hasta '+retiro().fecha.slice(0,4):' con lanzamientos desde '+anioDe(primero)):'';
     const destacado=top&&ultimo?` Su canción más escuchada es «${top.name}» y su lanzamiento más reciente, «${ultimo.title}».`:top?` Su canción más escuchada es «${top.name}».`:'';
-    entrada=[el('p',{},el('b',{textContent:nombre}),` ${retirado()?'fue':'es'} un proyecto musical${desde}.${obra.length?` ${retirado()?'Publicó':'Ha publicado'} ${lista(obra)}.`:''}`),
-      parrafo(`A fecha de ${fecha(S.hoy,true)} acumula ${corto(st)} de streams, con ${S.oyentes||'0'} oyentes mensuales en Spotify y ${S.subs||'0'} suscriptores en YouTube.${destacado}${pr.length?` En galas suma ${resumenPremios(pr)}.`:''}`)];
+    const real=dato('nombreReal'),nace=[dato('lugar'),esISO(S.nacimiento)?fecha(S.nacimiento,true):''].filter(Boolean).join(', ');
+    const que=dato('ocupacion')||(real?'artista musical':'un proyecto musical'),generos=dato('generos')||[...new Set(erasOrden().map(e=>(e.generos||'').trim()).filter(Boolean))].join(', ');
+    entrada=[el('p',{},el('b',{textContent:nombre}),real&&llana(real)!==llana(nombre)?`, nombre artístico de ${real}${nace?' ('+nace+')':''},`:nace?` (${nace})`:'',
+        ` ${retirado()?'fue':'es'} ${que}${generos?' de '+generos:''}${retirado()?desde:''}.`)];
+    /* el debut y los álbumes, sin repetir el título ni el año */
+    const debut=primero?`${dias(primero)<0?'Debutará':'Debutó'} en ${anioDe(primero)} con ${primero.type==='Album'?'el álbum':primero.type==='EP'?'el EP':'el sencillo'} «${primero.title}».`:'';
+    let discografia=porFecha(al.filter(r=>r.title&&esISO(r.date)&&dias(r)>=0));
+    if(discografia.length===1&&discografia[0]===primero)discografia=[];
+    entrada.push(parrafo([debut,discografia.length?`${discografia.length===1?'Su álbum de estudio es':'Sus álbumes de estudio son'} ${lista(discografia.map(r=>`«${r.title}» (${anioDe(r)})`))}.`:'',
+      obra.length?`${retirado()?'Publicó':'Ha publicado'} ${lista(obra)}.`:'',destacado.trim()].filter(Boolean).join(' ')));
+    const galardones=(pr.length?`En galas suma ${resumenPremios(pr)}.`:'')+fraseDestacados(pr);
+    if(galardones)entrada.push(parrafo(galardones.trim()));
+    entrada.push(parrafo(`A fecha de ${fecha(S.hoy,true)} acumula ${corto(st)} de streams, con ${S.oyentes||'0'} oyentes mensuales en Spotify y ${S.subs||'0'} suscriptores en YouTube.`));
+    const edad=edadEn(),colabs=[...new Set(colaboraciones().map(t=>String(esColab(t)).trim()))];
     caja=infobox(nombre,(porFecha(rel.filter(r=>r.cover)).at(-1)||{}).cover,[
+      ['Información personal',[['Nombre de nacimiento',real],['Nacimiento',[esISO(S.nacimiento)?fecha(S.nacimiento,true)+(edad!==null?` (${edad} años)`:''):'',dato('lugar')].filter(Boolean).join(' · ')],['Nacionalidad',dato('nacionalidad')],['Residencia',dato('residencia')]]],
+      ['Información profesional',[['Ocupación',dato('ocupacion')],['Años activo',primero?(retirado()?anioDe(primero)+'–'+retiro().fecha.slice(0,4):'desde '+anioDe(primero)):''],['Género',generos],['Instrumento',dato('instrumentos')],['Tipo de voz',dato('voz')],
+        ['Discográfica',dato('sellos')],['Artistas relacionados',dato('relacionados')||colabs.join(', ')],['Sitio web',dato('web')?enlaceWeb(dato('web')):''],['Redes',dato('redes')]]],
       ['Trayectoria',[['Retirada',retiro()?fecha(retiro().fecha,true)+(retirado()?'':' (prevista)'):''],['Primer lanzamiento',primero?link(primero.id,primero.title):''],['Último',ultimo?link(ultimo.id,ultimo.title):''],['Álbumes',al.length],['EPs',eps.length],['Sencillos',si.length]]],
       ['Cifras',[['Streams',corto(st)],['Views YT',corto(suma(c,'views'))],['Oyentes',S.oyentes],['Suscriptores',S.subs]]],
+      ['Premios destacados',premiosDestacados(pr).map(x=>[x.gala,plural(x.n,'premio','premios')])],
       ['Galas',[['Nominaciones',pr.length],['Premios',ganados()]]]]);
     if(retiro())entrada.push(parrafo(fraseRetiro()));
     if(docus().length)entrada.push(el('p',{},...historiaEnDocus(d=>link(d.id,tituloDocu(d)))));
     const apartado=(k,n)=>{if(textoWiki(k))sec(n,...textoWiki(k).split(/\n+/).map(t=>ref.p(t)))};
     if(S.bio.trim())sec('Biografía',...S.bio.trim().split(/\n+/).map(t=>ref.p(t)));
-    WIKI.slice(0,5).forEach(([k,n])=>apartado(k,n));
+    apartado('primeros','Primeros años');
+    const arte=['estilo','proceso','influencias','colaboradores'].filter(textoWiki);
+    if(arte.length){const x=sec('Características artísticas');arte.forEach(k=>{sub(x,WIKI.find(w=>w[0]===k)[1]);cuerpo.push(...textoWiki(k).split(/\n+/).map(t=>ref.p(t)))})}
     if(erasOrden().length)sec('Eras',tablaW(['Era','Desde','Hasta','Géneros'],erasOrden().map(e=>[el('button',{className:'wl',textContent:e.nombre,onclick:()=>fichaEra(e)}),fecha(e.desde,true)||'—',fecha(e.hasta,true)||'sigue',e.generos||'—'])));
     const anios=[...new Set([...rel.map(anioDe),...pr.map(n=>n.year),...actPublicas().map(a=>a.year),...S.momentos.map(m=>m.year),...docus().map(anioDocu)].filter(Boolean))].sort();
     if(anios.length){
@@ -1668,29 +1722,40 @@ function verEnciclopedia(app){
         manualesDe(a).forEach(t=>cuerpo.push(ref.p(t)));
       });
     }
-    if(rel.length){
-      const s=sec('Discografía de '+nombre);
-      [['Álbumes',al],['EPs',eps],['Sencillos',si]].forEach(([n,l])=>{if(!l.length)return;sub(s,n);
-        cuerpo.push(tablaW(['Año','Título','Publicación','Streams','Views YT'],porFecha(l).map(r=>[anioDe(r)||'—',link(r.id,r.title||r.type),fecha(r.date,true)||'—',corto(suma(pistas(r),'streams')),corto(suma(pistas(r),'views'))])))});
-    }
-    if(docus().length)sec('Documentales',...docus().flatMap(d=>[bannerDocu(d),parrafo(`${fraseDocu(d)} ${audienciaDocu(d)}`.trim())]));
-    if(pr.length)sec('Premios y nominaciones',...tablasPremios(pr,true));
-    if(actPublicas().length)sec('Actuaciones en galas',tablaAct(actPublicas(),tablaW));
-    if(listasDe().length)sec('Listas de éxitos',tablaListas(listasDe(),true,tablaW));
-    if(vigentes().length)sec('Certificaciones',tablaCerts(vigentes(),true,tablaW));
-    for(const [t,l] of [['Giras',girasOrden()],['Festivales',festivales()]])if(l.length)sec(t,...l.flatMap(g=>[el('h3',{textContent:tituloDirecto(g)}),parrafo(prosaDirecto(g)),tablaDirecto(g,tablaW)]));
-    if(S.paises.some(p=>p[0]))sec('Popularidad',tablaW(['País','Índice (sobre 100)'],paisesOrden().filter(p=>p[0])));
-    if(bandas().length)sec('Bandas sonoras',tablaW(['Producción','Tipo','Estreno','Canciones'],bandas().map(b=>[el('button',{className:'wl',textContent:tituloBanda(b),onclick:()=>fichaBanda(b)}),b.tipo||'—',fecha(b.fecha,true)||'—',lista(temasBanda(b).map(t=>t.name))||'—'])));
     apartado('imagen','Imagen pública');
+    apartado('impacto','Impacto cultural y legado');
     const prensa=rel.flatMap(r=>criticas(r).map(c=>({r,c})));
     if(textoWiki('recepcion')||prensa.length)sec('Recepción crítica',...textoWiki('recepcion').split(/\n+/).filter(Boolean).map(t=>ref.p(t)),...prensa.map(({r,c})=>el('div',{},link(r.id,r.title||r.type),critica(c))));
-    apartado('impacto','Impacto cultural y legado');
+    apartado('otras','Otras actividades');
+    apartado('vida','Vida personal');
     const polemicas=noticias().filter(n=>n.cat==='Polémica').reverse();
     if(textoWiki('controversias')||polemicas.length)sec('Controversias',...textoWiki('controversias').split(/\n+/).filter(Boolean).map(t=>ref.p(t)),...polemicas.map(n=>el('p',{},fecha(n.fecha,true)+': ',el('button',{className:'wl',textContent:n.titular||'Sin titular',onclick:()=>fichaNoticia(n)}))));
+    if(rel.length){
+      const s=sec('Discografía');
+      [['Álbumes de estudio',al],['EP',eps],['Sencillos',si]].forEach(([n,l])=>{if(!l.length)return;sub(s,n);
+        cuerpo.push(tablaW(['Año','Título','Publicación','Mejor puesto','Certificaciones','Streams','Views YT'],porFecha(l).map(r=>{const ids=[r.id,...(r.type==='Single'?pistas(r).map(x=>x.id):[])];
+          return [anioDe(r)||'—',link(r.id,r.title||r.type),fecha(r.date,true)||'—',mejorPuesto(ids),certsDe(ids),corto(suma(pistas(r),'streams')),corto(suma(pistas(r),'views'))]})))});
+      const co=colaboraciones();
+      if(co.length){sub(s,'Colaboraciones');cuerpo.push(tablaW(['Año','Canción','Con','Streams'],co.map(t=>[anioSalida(t),link(t.id,t.name),String(esColab(t)),t.streams||'0'])))}
+    }
+    if(conVideo().length)sec('Videografía',tablaW(['Año','Videoclip','Views en YouTube'],conVideo().map(t=>[anioSalida(t),link(t.id,t.name),t.views||'—'])));
+    for(const [t,l] of [['Giras',girasOrden()],['Festivales',[...festivales()].sort((a,b)=>cuandoB(conciertos(a)[0]||{}).localeCompare(cuandoB(conciertos(b)[0]||{})))]])if(l.length)sec(t,...l.flatMap(g=>[el('h3',{textContent:tituloDirecto(g)}),parrafo(prosaDirecto(g)),tablaDirecto(g,tablaW)]));
+    if(docus().length||bandas().length||textoWiki('cine')){
+      const s=sec('Filmografía');
+      cuerpo.push(...textoWiki('cine').split(/\n+/).filter(Boolean).map(t=>ref.p(t)));
+      if(docus().length){sub(s,'Documentales');cuerpo.push(...[...docus()].sort((a,b)=>(a.fecha||'9999').localeCompare(b.fecha||'9999')).flatMap(d=>[bannerDocu(d),parrafo(`${fraseDocu(d)} ${audienciaDocu(d)}`.trim())]))}
+      if(bandas().length){sub(s,'Bandas sonoras');cuerpo.push(tablaW(['Producción','Tipo','Estreno','Canciones'],[...bandas()].sort((a,b)=>(a.fecha||'9999').localeCompare(b.fecha||'9999')).map(b=>[el('button',{className:'wl',textContent:tituloBanda(b),onclick:()=>fichaBanda(b)}),b.tipo||'—',fecha(b.fecha,true)||'—',lista(temasBanda(b).map(t=>t.name))||'—'])))}
+    }
+    if(pr.length)sec('Premios y nominaciones',el('p',{textContent:`${resumenPremios(pr)}.`}),...tablasPremios(pr,true));
+    if(vigentes().length)sec('Certificaciones',tablaCerts([...vigentes()].sort((a,b)=>peso(b)-peso(a)||porPais(a,b)),true,tablaW));
+    if(listasDe().length)sec('Listas de éxitos',tablaListas(listasDe(),true,tablaW));
+    if(actPublicas().length)sec('Actuaciones en galas',tablaAct([...actPublicas()].sort((a,b)=>String(a.year).localeCompare(String(b.year))),tablaW));
+    if(S.paises.some(p=>p[0]))sec('Popularidad',tablaW(['País','Índice (sobre 100)'],paisesOrden().filter(p=>p[0])));
     if(retiro())sec('Retirada',parrafo(fraseRetiro()),...((S.retiro.mensaje||'').trim()?[el('blockquote',{textContent:S.retiro.mensaje.trim()})]:[]));
     if(S.notas.trim())sec('Actualidad',parrafo(S.notas.trim()));
   }
   const notas=ref.lista();if(notas)sec('Referencias',notas);
+  if(!articulo&&(dato('web')||dato('redes')))sec('Enlaces externos',el('ul',{},...[dato('web'),...dato('redes').split(/[\s,]+/)].filter(Boolean).map(t=>el('li',{},enlaceWeb(t)))));
 
   const art=el('article',{className:'enc'},el('h1',{textContent:titulo}),el('div',{className:'lema',textContent:'Enciclopedia de '+nombre}));
   if(articulo)art.append(el('p',{},link(null,'← Volver a '+nombre)));
@@ -2572,7 +2637,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-01 m';
+const VERSION='2027-01-01 n';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
@@ -3109,7 +3174,8 @@ function enPrensa(...ids){
 const WIKI=[['primeros','Primeros años','Infancia, formación, influencias musicales y situación antes del debut'],['estilo','Estilo musical','Géneros, características y evolución sonora'],
   ['proceso','Proceso creativo','Cómo compone, produce y graba'],['influencias','Influencias artísticas','Músicos, movimientos y referencias'],['colaboradores','Colaboradores','Personas importantes en su carrera'],
   ['imagen','Imagen pública','Percepción mediática, personalidad y relación con los seguidores'],['recepcion','Recepción crítica','Valoración de sus trabajos por medios y público'],
-  ['impacto','Impacto cultural y legado','Influencia y relevancia en la industria'],['controversias','Controversias','Conflictos y polémicas documentadas']];
+  ['impacto','Impacto cultural y legado','Influencia y relevancia en la industria'],['otras','Otras actividades','Filantropía, activismo, negocios, patrocinios, moda'],
+  ['cine','Cine y televisión','Apariciones como actor, invitado o jurado'],['vida','Vida personal','Familia, relaciones, residencia y aficiones'],['controversias','Controversias','Conflictos y polémicas documentadas']];
 const textoWiki=k=>(S.wiki[k]||'').trim();
 function editorWiki(){
   if(lector)return '';
