@@ -2329,7 +2329,7 @@ function verCuriosidades(app){
 
 /* ---------- nube (Supabase) ---------- */
 /* vacío = la web funciona solo en este navegador. La llave «publishable» es pública; lo que protege es tu clave. */
-const NUBE={url:'',llave:''};
+const NUBE={url:'https://ageqerrsdkznrwftlmsg.supabase.co',llave:'sb_publishable_L_9JStXOmZSFcFEdTw-8xA_ybi49jYT'};
 let meta={version:0,huella:''},relojNube,sincronizando=false,otraVez=false,conflicto=false,nubeLista=false;
 const claveNube=v=>{try{if(v===undefined)return localStorage.getItem('disco-clave')||'';v?localStorage.setItem('disco-clave',v):localStorage.removeItem('disco-clave')}catch(e){}if(v!==undefined)claveEnMemoria=v;return claveEnMemoria};
 let claveEnMemoria='';
