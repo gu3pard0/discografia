@@ -955,7 +955,7 @@ function vincular(){
 }
 /* todas las nominaciones, o solo las de esas obras */
 function premiosDe(...ids){
-  return galas().flatMap(g=>[...g.ediciones].sort(porAnio).flatMap(e=>llenas(e).map(n=>Object.assign({},n,{year:e.year,gala:g.name||'Gala',g}))))
+  return galas().flatMap(g=>[...g.ediciones].sort(porAnio).flatMap(e=>llenas(e).map(n=>Object.assign({},n,{year:e.year,gala:g.name||'Gala',g,fechaNom:e.fechaNom,fechaGala:e.fecha}))))
     .filter(n=>!ids.length||ids.includes(n.ref));
 }
 function selectorObra(n){
@@ -979,7 +979,7 @@ function agrupar(){
     const clave=(g.name||'').trim().toLowerCase();
     let x=clave&&grupos.find(y=>y.name.trim().toLowerCase()===clave);
     if(!x)grupos.push(x={name:g.name||'',ediciones:[]});
-    eds.forEach(e=>{const ya=e.year&&x.ediciones.find(z=>z.year===e.year);ya?(ya.noms.push(...e.noms),e.act&&(ya.act=[...(ya.act||[]),...e.act])):x.ediciones.push(e)});
+    eds.forEach(e=>{const ya=e.year&&x.ediciones.find(z=>z.year===e.year);ya?(ya.noms.push(...e.noms),ya.fechaNom=ya.fechaNom||e.fechaNom,ya.fecha=ya.fecha||e.fecha,e.act&&(ya.act=[...(ya.act||[]),...e.act])):x.ediciones.push(e)});
     x.ediciones.sort(porAnio);
   });
   S.galas=grupos;
@@ -995,7 +995,7 @@ const nominaciones=()=>S.galas.flatMap(g=>g.ediciones.flatMap(llenas));
 const ganados=()=>nominaciones().filter(n=>n.res==='Ganado').length;
 /* actuaciones en galas: edicion.act=[{temas:[id], estado, nota}] */
 const ESTADOS=['Me lo han pedido','Confirmada','Actuó','Rechazada'];
-const actuaciones=()=>galas().flatMap(g=>[...g.ediciones].sort(porAnio).flatMap(e=>(e.act||[]).map(a=>({...a,year:e.year,gala:g.name||'Gala'}))));
+const actuaciones=()=>galas().flatMap(g=>[...g.ediciones].sort(porAnio).flatMap(e=>(e.act||[]).map(a=>({...a,year:e.year,gala:g.name||'Gala',fechaGala:e.fecha}))));
 /* en la wiki solo lo confirmado o hecho: las peticiones y los rechazos se quedan en Premios */
 const actPublicas=(...ids)=>actuaciones().filter(a=>(a.estado==='Actuó'||a.estado==='Confirmada')&&(!ids.length||a.temas.some(t=>ids.includes(t))));
 const temasTxt=a=>a.temas.map(t=>obraDe({ref:t})).join(', ');
@@ -1030,13 +1030,13 @@ function verPremios(app){
         const f=()=>setTimeout(pintar);pulsado?addEventListener('pointerup',f,{once:true}):f();
       }});
       const sub=el('div',{className:'edicion'},el('div',{className:'tools'},el('b',{textContent:'Año'}),anio,boton('Borrar año',()=>borrar(g.ediciones,k,e.year))));
+      const dia=(c,texto)=>rotulo(texto,el('input',{type:'date',value:e[c]||'',ariaLabel:`${texto} de ${g.name||'la gala'} ${e.year}`.trim(),onchange(){this.value?e[c]=this.value:delete e[c];cambio()}}));
+      sub.append(el('div',{className:'meses'},dia('fechaNom','Nominaciones'),dia('fecha','Gala')));
       e.noms.forEach((n,j)=>{
         const obra=selectorObra(n);
         const res=el('select',{ariaLabel:'Resultado'},...RESULTADOS.map(r=>el('option',{textContent:r})));
         res.value=n.res;res.onchange=()=>{n.res=res.value;repintar()};
         sub.append(el('div',{className:'nom'},campo(n.cat,v=>n.cat=v,'Categoría'),obra,res,boton('×',()=>borrar(e.noms,j,n.cat),'Borrar nominación')));
-        const elMes=(k,texto,antes)=>rotulo(texto,selSimple([['','Sin mes'],...MESES.map((m,x)=>[String(x+1),mayus(m)]),...(antes?[9,10,11,12].map(x=>[String(-x),mayus(MESES[x-1])+' del año anterior']):[])],String(n[k]||''),v=>{v?n[k]=v:delete n[k];cambio()},`${texto} de ${n.cat||'la nominación'}`));
-        sub.append(el('div',{className:'meses'},elMes('mesNom','Nominado en',true),n.res==='Ganado'?elMes('mesGana','Ganado en'):''));
       });
       sub.append(el('p',{},boton('+ Nominación',()=>{e.noms.push(nueva());repintar()})));
       if((e.act||[]).length)sub.append(el('b',{textContent:'Actuaciones'}),...e.act.map((a,j)=>editorActuacion(e,a,j)));
@@ -2770,7 +2770,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-02 l';
+const VERSION='2027-01-02 m';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
@@ -3225,19 +3225,21 @@ function cronologia(){
     conciertos(g).forEach((f,i)=>add(`f:${id}:${f.fecha||f.year}:${llana(f.ciudad||f.lugar||String(i))}`,esISO(f.fecha)?f.fecha:String(f.year||''),'Directo',
       `${g.tipo==='gira'?'Concierto':'Festival'}: ${g.nombre||''}${f.ciudad||f.lugar?' · '+sitio(f):''}${soldOut(g,f)?' · '+soldOut(g,f):''}`,ver,g.cover));
   });
-  actPublicas().forEach((a,i)=>add('a:'+i+a.year+a.gala,a.year,'Directo',`${a.estado==='Actuó'?'Actuación':'Actuación confirmada'} en ${a.gala}`));
+  actPublicas().forEach((a,i)=>add('a:'+i+a.year+a.gala,esISO(a.fechaGala)?a.fechaGala:a.year,'Directo',`${a.estado==='Actuó'?'Actuación':'Actuación confirmada'} en ${a.gala}`));
   /* de cada premio se sabe, como mucho, el mes; sin mes queda al final del año */
   premiosDe().forEach((n,i)=>{
     const id=`p:${n.year}:${llana(n.gala)}:${llana(n.cat||'')}:${n.ref||i}`,que=`${n.cat||'sin categoría'} en ${n.gala}${obraDe(n)?' · '+obraDe(n):''}`,img=imagenComun(claveTrofeo(n.gala,n.year))||imagenComun(claveTrofeo(n.gala));
-    const poner=(id_,texto,m)=>{
+    const poner=(id_,texto,m,dia)=>{
+      if(esISO(dia)){if(dia<=S.hoy)l.push({id:id_,f:dia,cat:'Premios',t:texto,img:img||''});return}
       const anio=String(m<0?n.year-1:n.year||''),mes=Math.abs(m),hoy=S.hoy.slice(0,7);
       if(!anio||(mes?`${anio}-${dos_(mes)}`>hoy:anio>S.hoy.slice(0,4)))return;
       l.push({id:id_,f:anio,cat:'Premios',t:texto,img:img||'',...(mes?{mes}:{})});
     };
     const nom=+n.mesNom||0;
-    if(nom)poner(id+':n','Nominación: '+que,nom);
-    if(n.res==='Ganado')poner(id,'Premio: '+que,+n.mesGana||0);
-    else if(n.res==='No ganado'&&!nom)poner(id,'Nominación: '+que,0);
+    const conNom=nom||esISO(n.fechaNom);
+    if(conNom)poner(id+':n','Nominación: '+que,nom,n.fechaNom);
+    if(n.res==='Ganado')poner(id,'Premio: '+que,+n.mesGana||0,n.fechaGala);
+    else if(n.res==='No ganado'&&!conNom)poner(id,'Nominación: '+que,0,n.fechaGala);
   });
   vigentes().forEach(c=>add(`c:${c.ref}:${llana(c.pais)}:${c.nivel}${c.mult}`,diaDe(c.fechaDada,c.year),'Certificaciones',`${nivelTxt(c)} en ${c.pais}: ${obraDe(c)}`,()=>abrirRef(c.ref),portadaCert(c)));
   bandas().forEach(b=>add('bs:'+b.id,b.fecha,'Documentales',`Estreno de ${comillas(tituloBanda(b))}, con música del artista`,()=>fichaBanda(b),b.poster));
