@@ -139,7 +139,7 @@ blockquote{margin:10px 0;padding:6px 14px;border-left:4px solid #a87718;white-sp
 .indice{display:inline-block;min-width:220px;border:1px solid #a2a9b1;background:#f8f9fa;padding:8px 14px;margin:6px 0}
 .indice ol{margin:4px 0;padding-left:22px}
 .enc .scroll table{width:auto;min-width:60%;background:#f8f9fa}.enc .scroll th{background:#eaecf0}
-.enc td.si{background:#cfc}.enc td.no{background:#fdd}.enc td.pend{background:#ffd}
+.enc td.si{background:#cfc}.enc td.no{background:#fdd}
 @media(max-width:640px){.enc{padding:16px}.infobox{float:none;width:auto;margin:0 0 14px}}
 .regla{display:grid;grid-template-columns:90px 1fr 1fr auto;gap:8px;margin-top:10px;align-items:end}
 @media(max-width:560px){.regla{grid-template-columns:1fr 1fr}}
@@ -1479,7 +1479,7 @@ function ficha(titulo,cuerpo){
   d.onclose=()=>d.remove();$('#app').append(d);d.showModal();
 }
 const enlace=(txt,fn)=>el('button',{className:'pl',textContent:txt,onclick:fn});
-const resWiki=res=>res==='Ganado'?'Ganador':res==='No ganado'?'Nominado':res;
+const resWiki=res=>res==='Ganado'?'Ganador':'Nominado';
 const tablaPremios=l=>tabla(['Año','Gala','Categoría','Obra','Resultado'],l.map(n=>[n.year||'-',n.gala,n.cat||'-',obraDe(n),resWiki(n.res)]));
 function fichaLanzamiento(r){
   const t=pistas(r),c=[];
@@ -1695,7 +1695,7 @@ function enlazar(texto){
 }
 const parrafo=t=>el('p',{},...enlazar(t));
 function tablaW(cab,filas,clase=''){
-  const celda=(c,tag)=>{const x=el(tag);if(c&&c.res){x.textContent=resWiki(c.res);x.className=c.res==='Ganado'?'si':c.res==='No ganado'?'no':'pend'}else x.append(c??'');return x};
+  const celda=(c,tag)=>{const x=el(tag);if(c&&c.res){x.textContent=resWiki(c.res);x.className=c.res==='Ganado'?'si':'no'}else x.append(c??'');return x};
   return el('div',{className:'scroll'},el('table',{className:clase},el('thead',{},el('tr',{},...cab.map(c=>celda(c,'th')))),el('tbody',{},...filas.map(f=>el('tr',{},...f.map(c=>celda(c,'td')))))));
 }
 function infobox(titulo,imagen,grupos){
@@ -2770,7 +2770,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-02 k';
+const VERSION='2027-01-02 l';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
