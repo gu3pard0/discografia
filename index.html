@@ -1365,10 +1365,17 @@ const meses=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/2629800000);
 
 /* críticas de la prensa: solo existen en los lanzamientos donde se añaden */
 const criticas=r=>(r.criticas||[]).filter(c=>c.nota||c.texto).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
+/* la revista principal son las críticas; «general» es el balance de todos los medios */
+const general=x=>x.general&&(x.general.nota||x.general.texto)?{medio:'Media de todos los medios',nota:x.general.nota,texto:x.general.texto}:null;
+const todaLaCritica=x=>[...(general(x)?[general(x)]:[]),...criticas(x)];
+const hayCritica=x=>todaLaCritica(x).length>0;
+const recepcion=x=>todaLaCritica(x).map(critica);
+/* la nota de un trabajo es la de todos los medios; si no está, la de la revista */
+const notaCritica=(x,d=S.hoy)=>{const g=general(x),n=g?nota10(g.nota):null;return n!==null&&(!esISO(x.date||x.fecha)||(x.date||x.fecha)<=d)?n:notaMedia(criticas(x),d)};
 const critica=c=>el('div',{className:'critica'},c.nota?el('b',{className:'nota',textContent:c.nota}):'',
   el('div',{},el('strong',{textContent:c.medio||'Crítica'}),esISO(c.fecha)?el('small',{textContent:fecha(c.fecha,true)}):'',c.texto?el('p',{textContent:c.texto}):''));
 function editorCriticas(r){
-  const caja=el('div',{className:'criticas'});
+  const caja=el('div',{className:'criticas'},el('h5',{textContent:'Revista principal'}));
   (r.criticas||[]).forEach((c,i)=>{
     const en=(k,ph,extra)=>el('input',{value:c[k]||'',placeholder:ph,ariaLabel:ph,oninput(){c[k]=this.value;cambio()},...extra});
     caja.append(el('div',{className:'edcritica'},en('medio','Medio'),en('nota','Nota'),en('fecha','Fecha',{type:'date'}),
@@ -1379,6 +1386,10 @@ function editorCriticas(r){
     const ultimo=S.releases.flatMap(x=>x.criticas||[]).map(x=>x.medio).filter(Boolean).pop()||'';
     (r.criticas=r.criticas||[]).push({medio:ultimo,nota:'',fecha:S.hoy,texto:''});pintar();cambio();
   }));
+  const g=r.general||{},poner=(k,v)=>{const x=r.general=r.general||{};x[k]=v;if(!x.nota&&!x.texto)delete r.general;cambio()};
+  caja.append(el('h5',{textContent:'Todos los medios'}),el('div',{className:'edcritica'},
+    el('input',{value:g.nota||'',placeholder:'Nota media',ariaLabel:'Nota media de todos los medios',oninput(){poner('nota',this.value.trim())}}),
+    el('textarea',{value:g.texto||'',placeholder:'Resumen: qué se ha dicho en general',ariaLabel:'Resumen de todos los medios',oninput(){poner('texto',this.value)}})));
   return caja;
 }
 
@@ -1469,7 +1480,7 @@ function fichaLanzamiento(r){
   if(r.cover)c.push(el('img',{className:'fimg',src:r.cover,alt:'Portada de '+r.title}));
   c.push(el('p',{textContent:historiaDe(r)}));
   if((r.historia||'').trim())c.push(el('blockquote',{textContent:r.historia.trim()}));
-  if(criticas(r).length)c.push(el('h5',{textContent:'La crítica'}),...criticas(r).map(critica));
+  if(hayCritica(r))c.push(el('h5',{textContent:'La crítica'}),...recepcion(r));
   c.push(el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},...['Canción','Streams','Views YT'].map(x=>el('th',{textContent:x})))),
     el('tbody',{},...t.map(x=>el('tr',{},el('td',{},enlace(x.name,()=>fichaCancion(x))),el('td',{textContent:x.streams||'0'}),el('td',{textContent:x.views||'sin video'})))))));
   const pr=premiosDe(r.id,...t.map(x=>x.id));
@@ -1587,7 +1598,7 @@ function verWiki(app){
     el('div',{className:'vitrina'},...[...certs].sort((a,b)=>peso(b)-peso(a)).map(c=>el('div',{},sello(c),el('b',{textContent:nivelTxt(c)}),el('span',{textContent:obraDe(c)}),el('small',{textContent:c.pais+(c.year?' · '+c.year:'')})))));
   [['Giras',girasOrden()],['Festivales',festivales()]].forEach(([n,l])=>{if(l.length)sec(n,...l.map(g=>el('div',{},g.cover?el('img',{className:'fimg',src:g.cover,alt:'Cartel'}):'',el('h5',{textContent:tituloDirecto(g)}),el('p',{textContent:prosaDirecto(g)}),tablaDirecto(g),el('div',{style:'clear:both'}))))});
   if(S.paises.some(p=>p[0]))sec('En el mundo',barras(paisesOrden().map(p=>[p[0],numero(p[1])]),String,100));
-  const prensa=rel.flatMap(r=>criticas(r).map(c=>({r,c})));
+  const prensa=rel.flatMap(r=>todaLaCritica(r).map(c=>({r,c})));
   if(prensa.length)sec('Lo que dice la crítica',...prensa.reverse().map(({r,c})=>el('div',{},enlace(r.title||r.type,()=>fichaLanzamiento(r)),critica(c))));
   WIKI.slice(5).forEach(([k,n])=>apartado(k,n));
   if(bandas().length)sec('Bandas sonoras',...bandas().map(b=>el('p',{},enlace(tituloBanda(b),()=>fichaBanda(b)),` · ${[b.tipo,fecha(b.fecha,true),lista(temasBanda(b).map(t=>t.name))].filter(Boolean).join(' · ')}`)));
@@ -1724,7 +1735,7 @@ function verEnciclopedia(app){
     const li=listasDe(disco.id,...t.map(x=>x.id));
     if(li.length)sec('Listas de éxitos',tablaListas(li,true,tablaW));
     const en=enPrensa(disco.id,...t.map(x=>x.id));if(en.length)sec('En la hemeroteca',en[1]);
-    if(criticas(disco).length)sec('Recepción crítica',...criticas(disco).map(critica));
+    if(hayCritica(disco))sec('Recepción crítica',...recepcion(disco));
     const comp=t.some(compositorDe),prod=t.some(productorDe);
     sec('Lista de canciones',tablaW(['N.º','Título',...(comp?['Escritor(es)']:[]),...(prod?['Productor(es)']:[]),'Streams','Views YT'],t.map((x,n)=>[n+1,link(x.id,x.name),...(comp?[compositorDe(x)||'—']:[]),...(prod?[productorDe(x)||'—']:[]),x.streams||'0',x.views||'—'])));
     if(p.length)sec('Premios y nominaciones',...tablasPremios(p,true));
@@ -1738,7 +1749,7 @@ function verEnciclopedia(app){
     caja=infobox(titulo,docu.poster,[['Documental',[['Sobre',link(null,nombre)],['Estreno',fecha(docu.fecha,true)],['Plataforma',docu.plataforma],['Cubre',docu.cubre]]],['Producción',[['Presupuesto',docu.coste],['Recaudación',docu.ingresos]].filter(x=>x[1])]]);
     entrada.unshift(bannerDocu(docu));
     if((docu.sinopsis||'').trim())sec('Sinopsis',...docu.sinopsis.trim().split(/\n+/).map(parrafo));
-    if(criticas(docu).length)sec('Recepción crítica',...criticas(docu).map(critica));
+    if(hayCritica(docu))sec('Recepción crítica',...recepcion(docu));
     if(audienciaDocu(docu))sec('Audiencia',parrafo(audienciaDocu(docu)));
     const de=porFecha(rel.filter(r=>anioDe(r)===docu.cubre));
     if(de.length)sec('La etapa que cuenta',tablaW(['Título','Publicación'],de.map(r=>[link(r.id,r.title||r.type),fecha(r.date,true)])));
@@ -1808,7 +1819,7 @@ function verEnciclopedia(app){
     }
     apartado('imagen','Imagen pública');
     apartado('impacto','Impacto cultural y legado');
-    const prensa=rel.flatMap(r=>criticas(r).map(c=>({r,c})));
+    const prensa=rel.flatMap(r=>todaLaCritica(r).map(c=>({r,c})));
     if(textoWiki('recepcion')||prensa.length)sec('Recepción crítica',...textoWiki('recepcion').split(/\n+/).filter(Boolean).map(t=>ref.p(t)),...prensa.map(({r,c})=>el('div',{},link(r.id,r.title||r.type),critica(c))));
     apartado('otras','Otras actividades');
     apartado('vida','Vida personal');
@@ -2123,7 +2134,7 @@ function bannerDocu(d,clase=''){
 }
 function fichaDocu(d){
   ficha(tituloDocu(d),[bannerDocu(d),d.poster?el('img',{className:'fimg',src:d.poster,alt:'Póster'}):'',el('p',{textContent:fraseDocu(d)}),numerosDocu(d),
-    ...(d.sinopsis||'').trim().split(/\n+/).filter(Boolean).map(t=>el('p',{textContent:t})),...criticas(d).map(critica)]);
+    ...(d.sinopsis||'').trim().split(/\n+/).filter(Boolean).map(t=>el('p',{textContent:t})),...recepcion(d)]);
 }
 function verDocus(app){
   app.append(el('div',{className:'tools modos'},boton('+ Documental',()=>{
@@ -2241,7 +2252,7 @@ function universo(){
           el('small',{textContent:`${tipo(r)} de ${nombre}${esISO(r.date)?' · '+fecha(r.date,true):''}`}),
           el('h2',{textContent:titulo}),
           el('p',{textContent:(r.historia||'').trim()||historiaDe(r)}),
-          ...criticas(r).map(critica),
+          ...recepcion(r),
           el('div',{className:'numeros'},cifraU(corto(suma(t,'streams')),'streams'),cifraU(corto(suma(t,'views')),'views'),premios?cifraU(premios,premios===1?'premio':'premios'):''),
           t.length>1?el('ol',{},...t.map(x=>el('li',{className:x===top?'top':''},el('button',{onclick:()=>fichaCancion(x)},el('span',{textContent:x.name}),el('em',{textContent:x.streams||'0'}))))):'')));
     if(era)sec.style.setProperty('--tono',era.color);
@@ -2435,7 +2446,7 @@ function nuevo(type){
 }
 /* el lanzamiento recién creado se rellena en una ventana antes de ir a su sitio */
 let editando=null;
-const vacio=r=>!r.title&&!r.date&&!r.cover&&!r.historia&&!criticas(r).length&&r.tracks.every(t=>!t.ref&&!t.name&&!t.streams&&!t.views);
+const vacio=r=>!r.title&&!r.date&&!r.cover&&!r.historia&&!hayCritica(r)&&r.tracks.every(t=>!t.ref&&!t.name&&!t.streams&&!t.views);
 async function cerrarVentana(descartar){
   let r=S.releases.find(r=>r.id===editando);
   if(r&&descartar&&!vacio(r)&&!await preguntar('¿Descartar este lanzamiento?','Descartar'))return;
@@ -2753,7 +2764,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-02 h';
+const VERSION='2027-01-02 i';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
@@ -3329,7 +3340,7 @@ function tiraH(t){
 }
 /* ---------- wiki ampliada ---------- */
 function notas_(x){
-  const c=notaMedia(criticas(x)),p=pubActual(x.id);
+  const c=notaCritica(x),p=pubActual(x.id);
   return c===null&&!p?[]:[el('p',{textContent:[c!==null?`Crítica: ${dosDec(c)}/10`:'',p?`Público: ${dosDec(p.nota)}/10${p.num?` (${miles(p.num)} valoraciones)`:''}`:''].filter(Boolean).join(' · ')})];
 }
 function extrasCancion(t){
@@ -3811,7 +3822,7 @@ function validar(){
   S.directo.forEach(g=>g.fechas.forEach(f=>{const c=cuentas(f),d=`${g.nombre||'Gira'} · ${sitio(f)} ${cuandoTxt(f)}`;
     c.usadas.forEach(x=>{if(x.disp!==null&&x.vend!==null&&x.vend>x.disp)E(`${d}: en ${x.n} hay más vendidas que disponibles.`,'giras')});
     if(f.estado==='cancelado'&&c.vendidas)R(`${d}: cancelado y con ${miles(c.vendidas)} entradas vendidas apuntadas. No cuentan en los totales.`,'giras')}));
-  [...titulados(),...docus(),...bandas()].forEach(x=>criticas(x).forEach(c=>{if(c.nota&&nota10(c.nota)===null)R(`No sé leer la nota «${c.nota}» de ${c.medio||'una crítica'} (${x.title||x.titulo}). Usa 8/10, 4/5 o 85.`,'valoraciones')}));
+  [...titulados(),...docus(),...bandas()].forEach(x=>todaLaCritica(x).forEach(c=>{if(c.nota&&nota10(c.nota)===null)R(`No sé leer la nota «${c.nota}» de ${c.medio||'una crítica'} (${x.title||x.titulo}). Usa 8/10, 4/5 o 85.`,'valoraciones')}));
   const vistos=new Set(),unico=l=>l.filter(x=>!vistos.has(x.t)&&vistos.add(x.t));
   return {err:unico(err),rev:unico(rev)};
 }
@@ -3903,13 +3914,13 @@ function impactoBanda(b){
 }
 function cuerpoBanda(b){
   const t=temasBanda(b),pr=premiosBanda(b),im=impactoBanda(b),ficha_=[['Tipo',b.tipo],['Productora',b.productora],['Estreno',fecha(b.fecha,true)],['Presupuesto',b.presupuesto],['Recaudación',b.recaudacion],['Cobrado por '+(S.artista||'Noah'),b.paga]].filter(x=>x[1]);
-  const pu=pubActual(b.id),cr=notaMedia(criticas(b));
+  const pu=pubActual(b.id),cr=notaCritica(b);
   return [b.poster?el('img',{className:'fimg',src:b.poster,alt:'Póster de '+tituloBanda(b)}):'',tabla(['Dato','Valor'],ficha_),
     pu||cr!==null?el('p',{textContent:[cr!==null?'Crítica: '+dosDec(cr)+'/10':'',pu?`Público: ${dosDec(pu.nota)}/10${pu.num?` (${miles(pu.num)} valoraciones)`:''}`:''].filter(Boolean).join(' · ')}):'',
     el('h5',{textContent:'Canciones'}),t.length?tabla(['Canción','Streams','Views YT'],t.map(x=>[x.name,x.streams||'0',x.views||'—'])):vacioTxt('Sin canciones vinculadas.'),
     ...(pr.length?[el('h5',{textContent:'Nominaciones y premios'}),tablaPremios(pr)]:[]),
     ...(im.length?[el('h5',{textContent:'Reproducciones antes y después del estreno'}),tabla(['Canción','Antes','Después','Cambio'],im)]:[]),
-    ...(criticas(b).length?[el('h5',{textContent:'La crítica'}),...criticas(b).map(critica)]:[])];
+    ...(hayCritica(b)?[el('h5',{textContent:'La crítica'}),...recepcion(b)]:[])];
 }
 const fichaBanda=b=>ficha(tituloBanda(b),cuerpoBanda(b));
 let editBanda=new Set();
@@ -3955,7 +3966,7 @@ const valorables=()=>[['Álbumes y EP',titulados().filter(r=>r.type!=='Single').
   ['Canciones',canciones().filter(t=>t.name).map(t=>[t.id,t.name])],['Documentales',docus().map(d=>[d.id,tituloDocu(d)])],['Bandas sonoras',bandas().map(b=>[b.id,tituloBanda(b)])]];
 const pubDe=l=>l.map(r=>pubActual(r.id)).filter(Boolean);
 let eligeVal='';
-const rankingCritica=(d=S.hoy)=>titulados().map(r=>({r,n:notaMedia(criticas(r),d),c:criticasHasta(r,d).filter(c=>nota10(c.nota)!==null).length})).filter(x=>x.n!==null).sort((a,b)=>b.n-a.n);
+const rankingCritica=(d=S.hoy)=>titulados().map(r=>({r,n:notaCritica(r,d),c:criticasHasta(r,d).filter(c=>nota10(c.nota)!==null).length})).filter(x=>x.n!==null).sort((a,b)=>b.n-a.n);
 function extremos(l,nombre){
   if(!l.length)return [];
   const o=[...l].sort((a,b)=>b.n-a.n),r=[[`Mejor ${nombre}`,o[0].t,dosDec(o[0].n)+'/10']];
@@ -3967,13 +3978,13 @@ function verValoraciones(app){
   app.append(h2('Crítica profesional'));
   if(!rank.length)app.append(vacioTxt('No hay críticas con una nota que pueda leer. Se añaden en cada lanzamiento, en Datos.'));
   else{
-    app.append(tarjetas([['Puntuación media de la carrera',dosDec(notaMedia(todas))+'/10',plural(todas.filter(c=>nota10(c.nota)!==null).length,'crítica','críticas')],...extremos(rank.map(x=>({t:x.r.title||x.r.type,n:x.n})),'trabajo')]));
+    app.append(tarjetas([['Puntuación media de la carrera',dosDec(media(rank.map(x=>x.n)))+'/10',plural(rank.length,'lanzamiento valorado','lanzamientos valorados')],...extremos(rank.map(x=>({t:x.r.title||x.r.type,n:x.n})),'trabajo')]));
     const anios=[...new Set(rank.map(x=>anioDe(x.r)).filter(Boolean))].sort();
     app.append(subtitulo('Media por año de publicación'),tabla(['Año','Media','Lanzamientos valorados'],anios.map(a=>{const l=rank.filter(x=>anioDe(x.r)===a);return [a,dosDec(media(l.map(x=>x.n))),String(l.length)]})));
     if(erasOrden().length)app.append(subtitulo('Media por era'),tabla(['Era','Media','Lanzamientos valorados'],erasOrden().map(e=>{const l=rank.filter(x=>eraDeLanz(x.r)===e);return [e.nombre,dosDec(media(l.map(x=>x.n))),String(l.length)]})));
     const fechas=[...new Set(todas.filter(c=>esISO(c.fecha)&&nota10(c.nota)!==null).map(c=>c.fecha))].sort();
-    app.append(serie(fechas.map(d=>[d,media(todas.filter(c=>c.fecha<=d).map(c=>nota10(c.nota)).filter(n=>n!==null))]),'Evolución de la media de la crítica',dosDec));
-    app.append(subtitulo('Clasificación'),tabla(['Puesto','Lanzamiento','Nota','Críticas'],rank.map((x,i)=>[String(i+1),x.r.title||x.r.type,dosDec(x.n),String(x.c)])),barras(rank.map(x=>[x.r.title||x.r.type,x.n]),dosDec,10));
+    app.append(serie(fechas.map(d=>[d,media(todas.filter(c=>c.fecha<=d).map(c=>nota10(c.nota)).filter(n=>n!==null))]),'Evolución de la nota de la revista',dosDec));
+    app.append(subtitulo('Clasificación'),tabla(['Puesto','Lanzamiento','Todos los medios','Revista principal'],rank.map((x,i)=>[String(i+1),x.r.title||x.r.type,general(x.r)?dosDec(nota10(x.r.general.nota)):'—',dosDec(notaMedia(criticas(x.r)))])),barras(rank.map(x=>[x.r.title||x.r.type,x.n]),dosDec,10));
     const medios=new Map();todas.forEach(c=>{const n=nota10(c.nota);if(n===null)return;const k=(c.medio||'Sin medio').trim();medios.set(k,[...(medios.get(k)||[]),n])});
     app.append(subtitulo('Comparación entre medios'),tabla(['Medio','Media','Críticas','Nota más alta','Nota más baja'],[...medios].sort((a,b)=>media(b[1])-media(a[1])).map(([m,l])=>[m,dosDec(media(l)),String(l.length),dosDec(Math.max(...l)),dosDec(Math.min(...l))])));
   }
@@ -3987,9 +3998,9 @@ function verValoraciones(app){
     const fechas=[...new Set(ids.flatMap(i=>historiaPub(i).map(x=>x.f)))].filter(d=>d<=S.hoy).sort();
     app.append(serie(fechas.map(d=>[d,ponderada(ids.map(i=>pubActual(i,d)).filter(Boolean))]),'Evolución de la puntuación del público',dosDec));
   }
-  const comp=rel.map(r=>({r,c:notaMedia(criticas(r)),p:pubActual(r.id)})).filter(x=>x.c!==null||x.p);
+  const comp=rel.map(r=>({r,c:notaCritica(r),p:pubActual(r.id)})).filter(x=>x.c!==null||x.p);
   if(comp.length)app.append(h2('Crítica frente a público'),tabla(['Lanzamiento','Crítica','Público','Diferencia'],comp.map(x=>[x.r.title||x.r.type,dosDec(x.c),x.p?dosDec(x.p.nota):'—',x.c!==null&&x.p?(x.p.nota-x.c>0?'+':'')+dosDec(x.p.nota-x.c):'—'])));
-  const otros=[...docus().map(d=>[tituloDocu(d),'Documental',d]),...bandas().map(b=>[tituloBanda(b),b.tipo,b])].map(([n,t,x])=>[n,t,dosDec(notaMedia(criticas(x))),dosDec((pubActual(x.id)||{}).nota??null)]).filter(f=>f[2]!=='—'||f[3]!=='—');
+  const otros=[...docus().map(d=>[tituloDocu(d),'Documental',d]),...bandas().map(b=>[tituloBanda(b),b.tipo,b])].map(([n,t,x])=>[n,t,dosDec(notaCritica(x)),dosDec((pubActual(x.id)||{}).nota??null)]).filter(f=>f[2]!=='—'||f[3]!=='—');
   if(otros.length)app.append(subtitulo('Documentales y proyectos audiovisuales'),tabla(['Proyecto','Tipo','Crítica','Público'],otros));
   if(lector)return;
   app.append(h2('Apuntar la puntuación del público'));
@@ -4179,11 +4190,11 @@ function verProductividad(app){
   /* rendimiento según lo que se esperó desde el lanzamiento anterior */
   const tramos=[['Menos de 15 días',0,14],['De 15 a 45 días',15,45],['De 46 a 90 días',46,90],['De 91 a 180 días',91,180],['Más de 180 días',181,1e9]];
   const guard=primDato;primDato='streams';
-  const datos=rel.map((r,i)=>{if(!i)return null;const sep=diasEntre(rel[i-1].date,r.date),v=pistas(r).map(t=>aLosDias(t,r.date,30));return {sep,v30:v.length&&v.every(Boolean)&&diasEntre(r.date,S.hoy)>=30?v.reduce((a,x)=>a+x.v,0)/v.length:null,est:v.some(x=>x&&x.estimado),ahora:suma(pistas(r),'streams')/Math.max(1,pistas(r).length),cr:notaMedia(criticas(r)),pu:(pubActual(r.id)||{}).nota??null}}).filter(Boolean);
+  const datos=rel.map((r,i)=>{if(!i)return null;const sep=diasEntre(rel[i-1].date,r.date),v=pistas(r).map(t=>aLosDias(t,r.date,30));return {sep,v30:v.length&&v.every(Boolean)&&diasEntre(r.date,S.hoy)>=30?v.reduce((a,x)=>a+x.v,0)/v.length:null,est:v.some(x=>x&&x.estimado),ahora:suma(pistas(r),'streams')/Math.max(1,pistas(r).length),cr:notaCritica(r),pu:(pubActual(r.id)||{}).nota??null}}).filter(Boolean);
   primDato=guard;
   app.append(subtitulo('Según la separación con el lanzamiento anterior'),tabla(['Separación','Lanzamientos','Media por canción a los 30 días','Media por canción hoy','Crítica','Público'],tramos.map(([n,a,b])=>{const l=datos.filter(d=>d.sep>=a&&d.sep<=b);if(!l.length)return null;const v=l.filter(d=>d.v30!==null);
     return [n,String(l.length),v.length?(v.some(d=>d.est)?'≈ ':'')+corto(media(v.map(d=>d.v30))):'sin datos',corto(media(l.map(d=>d.ahora))),dosDec(media(l.map(d=>d.cr).filter(x=>x!==null))),dosDec(media(l.map(d=>d.pu).filter(x=>x!==null)))]}).filter(Boolean)));
-  app.append(subtitulo('Frecuencia y valoraciones, año a año'),tabla(['Año','Singles','Álbumes y EP','Canciones nuevas','Crítica media','Público medio'],anios.map(a=>{const l=rel.filter(r=>r.date.startsWith(a));return [a,String(l.filter(r=>r.type==='Single').length),String(l.filter(r=>r.type!=='Single').length),String(porAnioC.get(a)||0),dosDec(media(l.map(r=>notaMedia(criticas(r))).filter(x=>x!==null))),dosDec(ponderada(pubDe(l)))]})),
+  app.append(subtitulo('Frecuencia y valoraciones, año a año'),tabla(['Año','Singles','Álbumes y EP','Canciones nuevas','Crítica media','Público medio'],anios.map(a=>{const l=rel.filter(r=>r.date.startsWith(a));return [a,String(l.filter(r=>r.type==='Single').length),String(l.filter(r=>r.type!=='Single').length),String(porAnioC.get(a)||0),dosDec(media(l.map(r=>notaCritica(r)).filter(x=>x!==null))),dosDec(ponderada(pubDe(l)))]})),
     el('p',{className:'leyenda',textContent:'Son datos puestos uno al lado del otro. Que coincidan no significa que una cosa cause la otra.'}));
 }
 
@@ -4197,7 +4208,7 @@ function datosEra(e){
   return {rel,temas,conc,
     premios:premiosDe().filter(n=>enAnios(e,n.year)&&(ids.includes(n.ref)||n.ref==='artista')),certs:vigentes().filter(c=>enAnios(e,c.year)&&ids.includes(c.ref)),
     hitos:cronologia().filter(h=>h.f.length===10&&dentro(h.f)&&h.cat!=='Directo'),fotos:S.fotos.filter(f=>f.img&&dentro(f.fecha)),entrevistas:declaraciones().filter(n=>dentro(n.fecha)),
-    streams:suma(temas,'streams'),views:suma(temas,'views'),critica:media(rel.map(r=>notaMedia(criticas(r))).filter(x=>x!==null)),publico:ponderada(pubDe(rel))};
+    streams:suma(temas,'streams'),views:suma(temas,'views'),critica:media(rel.map(r=>notaCritica(r)).filter(x=>x!==null)),publico:ponderada(pubDe(rel))};
 }
 const esPropio=x=>x.g.tipo==='gira';
 const filasEra=[['Duración',(e,d)=>esISO(e.desde)?plural(diasEntre(e.desde,e.hasta&&e.hasta<S.hoy?e.hasta:S.hoy),'día','días'):'—'],['Lanzamientos',(e,d)=>String(d.rel.length)],['Canciones',(e,d)=>String(d.temas.length)],['Streams hoy',(e,d)=>corto(d.streams)],['Media por canción',(e,d)=>d.temas.length?corto(d.streams/d.temas.length):'—'],['Views YT',(e,d)=>corto(d.views)],
@@ -4265,7 +4276,7 @@ function definirRecords(){
   const rel=titulados(),out=[];
   const add=(grupo,nombre,fechas,estado)=>{const h=historiaRecord(fechas,estado);if(h.length)out.push({grupo,nombre,h})};
   const uno=(l,menor,quien,valor,est)=>{const m=mejorDe(l,menor);return m&&{quien:quien(m),num:m.num,valor:valor(m.num),est:est?est(m):false}};
-  add('Valoraciones','Lanzamiento mejor valorado por la crítica',rel.flatMap(r=>criticas(r).filter(c=>nota10(c.nota)!==null).map(c=>esISO(c.fecha)?c.fecha:r.date)),d=>uno(rel.map(r=>({r,num:notaMedia(criticas(r),d)})).filter(x=>x.num!==null&&(!esISO(x.r.date)||x.r.date<=d)),false,m=>m.r.title||m.r.type,n=>dosDec(n)+'/10'));
+  add('Valoraciones','Lanzamiento mejor valorado por la crítica',rel.flatMap(r=>[...criticas(r).filter(c=>nota10(c.nota)!==null).map(c=>esISO(c.fecha)?c.fecha:r.date),...(general(r)?[r.date]:[])]),d=>uno(rel.map(r=>({r,num:notaCritica(r,d)})).filter(x=>x.num!==null&&(!esISO(x.r.date)||x.r.date<=d)),false,m=>m.r.title||m.r.type,n=>dosDec(n)+'/10'));
   add('Valoraciones','Lanzamiento mejor valorado por el público',rel.flatMap(r=>historiaPub(r.id).map(x=>x.f)),d=>uno(rel.map(r=>({r,num:(pubActual(r.id,d)||{}).nota})).filter(x=>x.num!==undefined),false,m=>m.r.title||m.r.type,n=>dosDec(n)+'/10'));
   const lis=S.listas.filter(e=>e.ref).map(e=>({e,d:datosLista(e)}));
   const quienL=m=>`${nombreRef(m.e.ref)} en ${nombreLista(m.e)}`;
@@ -4629,7 +4640,7 @@ function abrirAlbum(r){
   const previos=singlesPrevios(r),alt=fotosDe(r.id,['Portada alternativa']),promo=fotos(f=>f.ref===r.id&&f.tipo!=='Portada alternativa'&&f.img),vids=videos().filter(v=>ids.includes(v.ref)||t.some(c=>c.video===v.url));
   const ine=S.inedito.filter(i=>i.ref===r.id||ids.includes(i.ref));
   const pr=premiosDe(...ids).filter(n=>n.res==='Ganado'),ce=certsHoy().filter(c=>ids.includes(c.ref)),no=premiosDe(...ids).filter(n=>n.res!=='Ganado');
-  const evo=evolucionDe(t),pu=pubActual(r.id),cr=notaMedia(criticas(r)),li=listasDe(...ids),giras=girasDeDisco(r),ac=actPublicas(...t.map(c=>c.id));
+  const evo=evolucionDe(t),pu=pubActual(r.id),cr=notaCritica(r),li=listasDe(...ids),giras=girasDeDisco(r),ac=actPublicas(...t.map(c=>c.id));
   const dos=(a,b)=>(b||'').trim()?seccion(a,...parrafos(b)):'';
   x.cuerpo.append(...[portada,
     dos('Identidad visual',era&&era.estetica),
@@ -4639,7 +4650,7 @@ function abrirAlbum(r){
     alt.length?seccion('Portadas alternativas',mosaicoFotos(alt,'chico')):'',promo.length?seccion('Fotografías',mosaicoFotos(promo,'polaroid')):'',
     vids.length?seccion('Videoclips y vídeos',el('div',{className:'x-videos'},...vids.map(videoCard))):'',
     ine.length?seccion('Material inédito',el('div',{className:'x-inedito'},...ine.map(i=>el('article',{},i.img?perezosa(i.img,''):'',el('h4',{textContent:i.titulo}),el('small',{textContent:i.tipo}),...parrafos(i.texto))))):'',
-    criticas(r).length||pu?seccion('La recepción',cifrasX([[cr===null?null:dosDec(cr),'crítica sobre 10'],[pu?dosDec(pu.nota):null,'público sobre 10'],[pu&&pu.num?miles(pu.num):null,'valoraciones']]),el('div',{className:'x-criticas'},...criticas(r).map(critica))):'',
+    hayCritica(r)||pu?seccion('La recepción',cifrasX([[cr===null?null:dosDec(cr),'crítica sobre 10'],[pu?dosDec(pu.nota):null,'público sobre 10'],[pu&&pu.num?miles(pu.num):null,'valoraciones']]),el('div',{className:'x-criticas'},...criticas(r).map(critica))):'',
     pr.length||ce.length||no.length?seccion('Premios y certificaciones',pr.length?vitrinaPremios(pr):'',ce.length?vitrinaCerts(ce):'',no.length?el('ul',{},...no.map(n=>el('li',{textContent:`${n.res==='Pendiente'?'Nominado':'Estuvo nominado'} en ${n.gala}${n.year?' '+n.year:''}: ${n.cat||'sin categoría'} (${obraDe(n)})`}))):''):'',
     seccion('Recorrido comercial',cifrasX([[corto(suma(t,'streams')),'streams hoy'],[corto(suma(t,'views')),'views']]),evo.length>1?el('div',{className:'x-graf'},serie(evo,'Streams del proyecto')):'',li.length?el('div',{className:'x-tabla'},tablaListas(li,true)):''),
     giras.length||ac.length?seccion('En directo',el('div',{className:'x-carteles'},...giras.map(g=>el('button',{onclick:()=>abrirGira(g)},g.cover?perezosa(g.cover,''):el('span',{textContent:g.nombre}),el('b',{textContent:g.nombre||'Gira'})))),ac.length?el('div',{className:'x-tabla'},tablaAct(ac)):''):''].filter(Boolean));
@@ -4807,7 +4818,7 @@ function abrirFilmoteca(){
   if(capitulos().length)x.herr.append(xbot('Documental interactivo',abrirDocumental));
   if(capitulos().length)x.cuerpo.append(conFondo(el('button',{className:'x-final',onclick:abrirDocumental},el('small',{textContent:plural(capitulos().length,'episodio','episodios')}),el('b',{textContent:'La historia de '+artista()})),(publicables().find(r=>r.cover)||{}).cover));
   l.forEach(d=>{
-    const ft=fotosDe(d.id).filter(f=>f.img),cr=notaMedia(criticas(d)),pu=pubActual(d.id),pr=premiosDe(d.id);
+    const ft=fotosDe(d.id).filter(f=>f.img),cr=notaCritica(d),pu=pubActual(d.id),pr=premiosDe(d.id);
     const caps=(d.capitulos||'').split('\n').map(v=>v.trim()).filter(Boolean);
     x.cuerpo.append(el('article',{},conFondo(el('section',{className:'x-entrada fila'},d.poster?el('button',{ariaLabel:'Ampliar póster',onclick:()=>ampliar([{img:d.poster,pie:tituloDocu(d)}],0)},el('img',{src:d.poster,alt:'Póster'})):'',
       el('div',{},el('h2',{textContent:tituloDocu(d)}),el('small',{textContent:[d.plataforma,fecha(d.fecha,true)].filter(Boolean).join(' · ')}),...parrafos(d.sinopsis),el('button',{className:'x-pasar',textContent:'Ficha completa',onclick:()=>fichaDocu(d)}))),d.banner||d.poster),
