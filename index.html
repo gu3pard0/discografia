@@ -360,6 +360,7 @@ dialog.x.x-luz{background:#000e;align-items:center;justify-content:center;gap:10
 .problemas input{width:auto;flex:none}
 .senalando{position:fixed;z-index:99;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:#111;color:#fff;padding:10px 16px;border-radius:999px;box-shadow:0 4px 16px #0006;white-space:nowrap}
 body.senala main,body.senala header{cursor:crosshair}
+.privadas{margin-top:8px;opacity:.75}
 </style>
 </head>
 <body>
@@ -1707,7 +1708,7 @@ function verEnciclopedia(app){
     const t=pistas(disco),mismos=porFecha(rel.filter(r=>r.type===disco.type&&claseDe(r)===claseDe(disco)&&esISO(r.date))),i=mismos.indexOf(disco),p=premiosDe(disco.id,...t.map(x=>x.id));
     const clase=claseWiki(disco),base=originalDeluxe(disco),extras=deluxesDe(disco);
     entrada=[el('p',{},el('b',{textContent:titulo}),` es ${claseDe(disco)==='deluxe'?'la':'un'} ${clase}${base?' del ':''}`,...(base?[base.type==='EP'?'EP ':'álbum ',link(base.id,base.title)]:[]),' de ',link(null,nombre),esISO(disco.date)?`, ${dias(disco)<0?'con publicación prevista para':'publicado'} el ${fecha(disco.date,true)}.`:'.')];
-    caja=infobox(titulo,disco.cover,[[`${clase[0].toUpperCase()+clase.slice(1)} de ${nombre}`,[['Publicación',fecha(disco.date,true)],['Canciones',t.length],['Streams',corto(suma(t,'streams'))],['Views YT',corto(suma(t,'views'))]]],
+    caja=infobox(titulo,disco.cover,[[`${clase[0].toUpperCase()+clase.slice(1)} de ${nombre}`,[['Publicación',fecha(disco.date,true)],['Canciones',t.length],['Escritor(es)',juntos(t,compositorDe)],['Productor(es)',juntos(t,productorDe)],['Streams',corto(suma(t,'streams'))],['Views YT',corto(suma(t,'views'))]].filter(x=>x[1]!=='')],
       ['Cronología',[['Anterior',i>0?link(mismos[i-1].id,mismos[i-1].title):''],['Siguiente',i>=0&&mismos[i+1]?link(mismos[i+1].id,mismos[i+1].title):'']]]]);
     sec('Contexto',parrafo(historiaDe(disco)));
     if(extras.length)sec('Ediciones',tablaW(['Edición','Publicación'],extras.map(x=>[link(x.id,x.title),fecha(x.date,true)||'—'])));
@@ -1716,7 +1717,8 @@ function verEnciclopedia(app){
     if(li.length)sec('Listas de éxitos',tablaListas(li,true,tablaW));
     const en=enPrensa(disco.id,...t.map(x=>x.id));if(en.length)sec('En la hemeroteca',en[1]);
     if(criticas(disco).length)sec('Recepción crítica',...criticas(disco).map(critica));
-    sec('Lista de canciones',tablaW(['N.º','Título','Streams','Views YT'],t.map((x,n)=>[n+1,link(x.id,x.name),x.streams||'0',x.views||'—'])));
+    const comp=t.some(compositorDe),prod=t.some(productorDe);
+    sec('Lista de canciones',tablaW(['N.º','Título',...(comp?['Escritor(es)']:[]),...(prod?['Productor(es)']:[]),'Streams','Views YT'],t.map((x,n)=>[n+1,link(x.id,x.name),...(comp?[compositorDe(x)||'—']:[]),...(prod?[productorDe(x)||'—']:[]),x.streams||'0',x.views||'—'])));
     if(p.length)sec('Premios y nominaciones',...tablasPremios(p,true));
     const ac=actPublicas(...t.map(x=>x.id));
     if(ac.length)sec('Actuaciones en galas',tablaAct(ac,tablaW));
@@ -1737,7 +1739,7 @@ function verEnciclopedia(app){
     const donde=porFecha(rel.filter(r=>pistas(r).includes(tema))),al=donde.find(r=>r.type!=='Single'),p=premiosDe(tema.id);
     const puesto=[...c].sort((a,b)=>numero(b.streams)-numero(a.streams)).indexOf(tema)+1;
     entrada=[el('p',{},el('b',{textContent:titulo}),' es una canción de ',link(null,nombre),...(al?[', incluida en ',link(al.id,al.title),'.']:['.']))];
-    caja=infobox(titulo,(al||donde[0]||{}).cover,[[`Canción de ${nombre}`,[['Publicación',fecha((donde[0]||{}).date,true)],['Álbum',al?link(al.id,al.title):''],['Pista',al?pistas(al).indexOf(tema)+1:''],['Streams',tema.streams||'0'],['Views YT',tema.views||'sin videoclip']]]]);
+    caja=infobox(titulo,(al||donde[0]||{}).cover,[[`Canción de ${nombre}`,[['Publicación',fecha((donde[0]||{}).date,true)],['Álbum',al?link(al.id,al.title):''],['Pista',al?pistas(al).indexOf(tema)+1:''],['Escritor(es)',compositorDe(tema)],['Productor(es)',productorDe(tema)],['Streams',tema.streams||'0'],['Views YT',tema.views||'sin videoclip']].filter(x=>x[1]!=='')]]);
     sec('Rendimiento',el('p',{textContent:`Con ${tema.streams||'0'} de streams, ocupa el puesto ${puesto} entre las ${c.length} canciones del artista. ${tema.views?`Su videoclip acumula ${tema.views} de views en YouTube.`:'No cuenta con videoclip.'}`}),
       serie(Object.keys(S.historial).sort().filter(d=>(S.historial[d].songs||{})[tema.id]).map(d=>[d,numero(S.historial[d].songs[tema.id][0])]),'Evolución de streams'));
     if((S.detras[tema.id]||'').trim())sec('Detrás de la canción',...S.detras[tema.id].trim().split(/\n+/).map(t=>ref.p(t)));
@@ -2366,6 +2368,24 @@ $('#img').onchange=async e=>{
     destino[o.k]=o.png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.88);opImg=null;pintar();cambio();
   }catch(err){avisar('No se pudo leer esa imagen. Prueba con JPG o PNG.')}
 };
+/* créditos: el nombre de la historia es el oficial; quién es en el juego es una nota privada */
+const nombresDe=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
+const compositorDe=t=>(t.compositor||'').trim()||(raiz(t).compositor||'').trim();
+const productorDe=t=>(t.productor||'').trim();
+const juntos=(l,de)=>[...new Map(l.flatMap(t=>nombresDe(de(t))).map(n=>[llana(n),n])).values()].join(', ');
+function editorCreditos(temas,single){
+  const nombres=()=>juntos(temas,t=>[t.compositor,t.productor].filter(Boolean).join(',')).split(', ').filter(Boolean);
+  const privadas=el('details',{className:'privadas'},el('summary',{textContent:'Quién es cada uno en el juego (nota privada)'}));
+  privadas.addEventListener('toggle',()=>{
+    if(!privadas.open)return;
+    const l=nombres();S.enJuego=S.enJuego||{};
+    privadas.replaceChildren(privadas.firstChild,el('p',{textContent:'Solo para ti: no sale en la wiki ni en lo que copias. Rellena solo los que se llamen distinto.'}),
+      ...(l.length?l.map(n=>el('label',{},n,el('input',{value:S.enJuego[llana(n)]||'',ariaLabel:'En el juego, '+n,placeholder:'Nombre en el juego',oninput(){this.value.trim()?S.enJuego[llana(n)]=this.value:delete S.enJuego[llana(n)];cambio()}}))):[el('p',{textContent:'Escribe antes un compositor o un productor.'})]));
+  });
+  const caja=(t,k,ph,texto)=>el('label',{},texto,el('input',{value:t[k]||'',ariaLabel:texto+' de '+t.name,placeholder:ph,oninput(){this.value.trim()?t[k]=this.value:delete t[k];cambio()},onchange(){privadas.open=false}}));
+  return el('details',{},el('summary',{textContent:'Compositor y productor'}),el('p',{textContent:'Nombres de la historia. Si son varios, sepáralos con comas.'}),
+    ...temas.map(t=>el('div',{},single?'':el('b',{textContent:t.name}),el('div',{className:'two'},caja(t,'compositor',originalDe(t)?compositorDe(t)||'Compositor':'Compositor','Compositor'),caja(t,'productor','Productor','Productor')))),privadas);
+}
 function tarjeta(r,i){
   const single=r.type==='Single';
   const cover=el('button',{className:'cover',ariaLabel:'Cambiar portada',textContent:r.cover?'':'+ Portada',onclick(){destino=r;$('#img').click()}});
@@ -2392,6 +2412,7 @@ function tarjeta(r,i){
   const temas=r.tracks.filter(p=>!p.ref).map(real).filter(t=>t.name&&t.id);
   if(temas.length)info.append(el('details',{},el('summary',{textContent:single?'Detrás de la canción':'Detrás de las canciones'}),...temas.map(t=>el('label',{},single?'':t.name,
     el('textarea',{value:S.detras[t.id]||'',rows:3,ariaLabel:'Detrás de '+t.name,placeholder:'Significado, contexto personal, anécdotas, cómo se hizo',oninput(){this.value?S.detras[t.id]=this.value:delete S.detras[t.id];cambio()}})))));
+  if(temas.length)info.append(editorCreditos(temas,single));
   card.append(el('div',{className:'row labels'},el('span',{textContent:single?'':'Canción'}),el('span',{textContent:'Streams'}),el('span',{textContent:'Views YT'}),el('span')));
   const atar=(i,obj,k)=>Object.assign(i,{obj,k});
   r.tracks.forEach((pista,j)=>{const t=real(pista);card.append(el('div',{className:'row'},
@@ -2726,7 +2747,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-02 f';
+const VERSION='2027-01-02 g';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
