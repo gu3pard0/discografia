@@ -230,6 +230,7 @@ button.abrir{display:block;width:100%;padding:0;border:0;background:none}
 .certform label{display:flex;align-items:center;gap:4px;margin:0}
 .certform>*{min-width:0;width:100%}
 @media(max-width:640px){.certform{grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--line);padding-bottom:8px}.certform>input:first-child{grid-column:span 2}}
+.certdatos{flex-basis:100%}
 .certvista{margin:14px 0 8px}.certvista button[aria-pressed="true"]{background:#111;color:#fff}
 .cert{display:flex;align-items:center;gap:10px;margin-top:10px}.cert>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.cert.superada>span{opacity:.5}
 .galardon{flex:none;display:inline-block;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#111 0 10%,#fff 11% 14%,#333 15% 30%,transparent 31%),conic-gradient(var(--a),var(--b),var(--a),var(--b),var(--a))}
@@ -551,6 +552,24 @@ function preparar(){
     if(mes>=0)r.date=`${m[3]||S.hoy.slice(0,4)}-${String(mes+1).padStart(2,'0')}-${m[1].padStart(2,'0')}`;
   });
   vincular();
+  moverMaterial();
+}
+/* lo que antes se escribía en «Material del Universo» pasa a su sitio; se puede repetir sin duplicar nada */
+function moverMaterial(){
+  const juntar=(a,b)=>[a,b].map(t=>(t||'').trim()).filter((t,i,l)=>t&&l.indexOf(t)===i).join('\n\n');
+  S.releases.forEach(r=>{if((r.concepto||'').trim())r.historia=(r.historia||'').includes(r.concepto.trim())?r.historia:juntar(r.concepto,r.historia);delete r.concepto});
+  (S.capitulos||[]).forEach(c=>{
+    const texto=(c.texto||'').trim();
+    if(!texto&&!c.desde)return;
+    const toca=e=>(c.titulo&&llana(e.nombre||'')===llana(c.titulo))||(c.desde&&e.desde&&c.desde<=(e.hasta||'9999')&&e.desde<=(c.hasta||'9999'));
+    const era=S.eras.find(toca);
+    if(era){if(texto&&!(era.texto||'').includes(texto))era.texto=juntar(era.texto,texto)}
+    else S.eras.push({id:c.id,nombre:c.titulo||'Era',desde:c.desde||'',hasta:c.hasta||'',color:'#6a4fb3',texto,estetica:''});
+  });
+  S.capitulos=[];S.amb={};
+  S.inedito.forEach(x=>{if(x.tipo!=='Portada alternativa')return;
+    if(x.img){S.fotos.push({id:x.id,img:x.img,pie:juntar(x.titulo,x.texto),tipo:'Portada alternativa',ref:x.ref||'',fecha:''});x.mover=true}else x.tipo='Otro'});
+  S.inedito=S.inedito.filter(x=>!x.mover);
 }
 function numero(v){
   const m=/^([\d.]+)\s*([KMB])?$/i.exec(String(v||'').replace(',','.').trim());
@@ -985,7 +1004,7 @@ function verPremios(app){
     g.ediciones.sort(porAnio);
     const nom=campo(g.name,v=>g.name=v,'Nombre de la gala');
     nom.onblur=()=>{if(galas().every((x,n)=>x===S.galas[n]))return;const f=()=>setTimeout(pintar);pulsado?addEventListener('pointerup',f,{once:true}):f()};
-    const card=el('div',{className:'card'},el('label',{},'Gala',nom),lector||!g.name?'':rotulo('Importancia en la Wiki ',selSimple(NIVEL_GALA,String(g.peso||''),v=>{g.peso=v;cambio()},'Importancia de '+g.name)),!g.name?'':!lector?el('div',{className:'x-huecos gala-img'},huecoImagen(claveTrofeo(g.name),g.name,'Imagen')):imagenComun(claveTrofeo(g.name))?el('img',{className:'gala-vista',src:imagenComun(claveTrofeo(g.name)),alt:'Premio de '+g.name}):'');
+    const card=el('div',{className:'card'},el('label',{},'Gala',nom),lector||!g.name?'':rotulo('Importancia en la Wiki ',selSimple(NIVEL_GALA,String(g.peso||''),v=>{g.peso=v;cambio()},'Importancia de '+g.name)),!g.name?'':!lector?el('div',{className:'x-huecos gala-img'},huecoImagen(claveTrofeo(g.name),g.name,'Imagen'),...[...new Set(g.ediciones.filter(e=>llenas(e).some(n=>n.res==='Ganado')).map(e=>String(e.year||'')).filter(Boolean))].sort().map(a=>huecoTrofeo(g.name,a))):imagenComun(claveTrofeo(g.name))?el('img',{className:'gala-vista',src:imagenComun(claveTrofeo(g.name)),alt:'Premio de '+g.name}):'');
     g.ediciones.forEach((e,k)=>{
       const anio=el('input',{value:e.year,inputMode:'numeric',maxLength:4,placeholder:'ej. 2026',ariaLabel:'Año de la gala',onchange(){
         const v=this.value.trim();e.year=/^(19|20|21)\d\d$/.test(v)?v:'';this.value=e.year;cambio();
@@ -1098,7 +1117,7 @@ function verCerts(app){
     if(puestas.some(f=>!f.ref||!f.pais.trim()))return avisar('Hay filas sin canción o sin país.');
     const y=anio.value.trim(),year=/^(19|20|21)\d\d$/.test(y)?y:'';
     const listas=puestas.map(f=>aMulti({ref:f.ref,obra:obraDe({ref:f.ref}),pais:paisBien(f.pais),nivel:f.nivel,mult:Math.max(1,parseInt(f.mult)||1),year}));
-    if(certEdit){const i=S.certs.indexOf(certEdit);if(i>=0)S.certs.splice(i,1,listas[0]);soltar();pintar();cambio();return}
+    if(certEdit){['unidades','fechaDada','organismo'].forEach(k=>{if(certEdit[k])listas[0][k]=certEdit[k]});const i=S.certs.indexOf(certEdit);if(i>=0)S.certs.splice(i,1,listas[0]);soltar();pintar();cambio();return}
     let entran=0;
     listas.sort((a,b)=>peso(b)-peso(a)).forEach(n=>{const antes=previa(n);if(!antes||peso(n)>peso(antes)){S.certs.push(n);entran++}});
     const fuera=listas.length-entran;
@@ -1135,7 +1154,9 @@ function verCerts(app){
         const antigua_=!v.includes(c);
         return el('div',{className:'cert'+(antigua_?' superada':'')},sello(c),
           el('span',{textContent:`${certVista==='pais'?obraDe(c):c.pais} · ${nivelTxt(c)}${c.year?' · '+c.year:''}${antigua_?' (superada)':''}`}),
-          boton('Editar',()=>{certEdit=c;pintar();scrollTo(0,0)}),boton('×',()=>borrar(S.certs,S.certs.indexOf(c),obraDe(c)+' · '+c.pais),'Borrar certificación'));
+          boton('Editar',()=>{certEdit=c;pintar();scrollTo(0,0)}),boton('×',()=>borrar(S.certs,S.certs.indexOf(c),obraDe(c)+' · '+c.pais),'Borrar certificación'),
+          lector||antigua_?'':el('details',{className:'certdatos'},el('summary',{textContent:'Unidades, fecha y organismo'}),el('div',{className:'tres'},entrada_(c,'unidades','Unidades'),
+            el('input',{type:'date',value:c.fechaDada||'',ariaLabel:'Fecha de la certificación',onchange(){c.fechaDada=this.value;cambio()}}),entrada_(c,'organismo',ORGANISMOS[llana(c.pais)]||'Organismo certificador'))));
       })));
   });
 }
@@ -1293,6 +1314,7 @@ function verRetiro(app){
     r?el('p',{},el('b',{textContent:fraseRetiro()})):el('p',{textContent:ultimo>S.hoy?`Su último concierto de gira es el ${fecha(ultimo,true)}. Pon la retirada ese día o después.`:'Elige cuándo se retira. Puede ser una fecha futura.'}),
     el('div',{className:'two'},el('label',{},'Se retira el',dia),el('label',{},'Lo anuncia el',anuncio)),
     el('label',{},'Sus palabras',mensaje),
+    el('label',{},'Epílogo: cómo terminó su trayectoria (sale al final de El viaje)',el('textarea',{value:S.epilogo,rows:4,ariaLabel:'Epílogo',oninput(){S.epilogo=this.value;cambio()}})),
     el('div',{className:'tools'},el('button',{className:'main',textContent:r?'Guardar cambios':'Retirar a '+nombre,async onclick(){
       if(!esISO(dia.value))return avisar('Elige la fecha de retirada.');
       if(!r&&!await preguntar(`¿Anunciar la retirada de ${nombre} para el ${fecha(dia.value,true)}? Podrás cancelarla.`,'Retirar'))return;
@@ -2121,6 +2143,7 @@ function verDocus(app){
       el('h5',{textContent:'Cifras'}),el('div',{className:'two'},el('label',{},'Coste',en('coste','Ej. 1.5M €')),el('label',{},'Lo que habéis sacado',en('ingresos','Ej. 4M €')),
         el('label',{},'Views primera semana',en('views1','Ej. 8M')),el('label',{},'Views totales',en('views','Ej. 25M')),el('label',{},'Pico en el Top 10',en('peak','Puesto, ej. 1')),el('label',{},'Semanas en el chart',en('semanas','Ej. 6'))),
       el('textarea',{value:d.sinopsis,placeholder:'Sinopsis',ariaLabel:'Sinopsis',oninput(){d.sinopsis=this.value;cambio()}}),
+      el('label',{},'Episodios, uno por línea',el('textarea',{value:d.capitulos||'',rows:4,ariaLabel:'Episodios',oninput(){d.capitulos=this.value;cambio()}})),
       editorCriticas(d)));
   });
 }
@@ -2361,6 +2384,9 @@ function tarjeta(r,i){
   const pr=premiosDe(r.id,...pistas(r).map(t=>t.id));
   if(pr.length)info.append(el('div',{textContent:'Premios: '+resumenPremios(pr)}));
   info.append(editorCriticas(r));
+  const temas=r.tracks.filter(p=>!p.ref).map(real).filter(t=>t.name&&t.id);
+  if(temas.length)info.append(el('details',{},el('summary',{textContent:single?'Detrás de la canción':'Detrás de las canciones'}),...temas.map(t=>el('label',{},single?'':t.name,
+    el('textarea',{value:S.detras[t.id]||'',rows:3,ariaLabel:'Detrás de '+t.name,placeholder:'Significado, contexto personal, anécdotas, cómo se hizo',oninput(){this.value?S.detras[t.id]=this.value:delete S.detras[t.id];cambio()}})))));
   card.append(el('div',{className:'row labels'},el('span',{textContent:single?'':'Canción'}),el('span',{textContent:'Streams'}),el('span',{textContent:'Views YT'}),el('span')));
   const atar=(i,obj,k)=>Object.assign(i,{obj,k});
   r.tracks.forEach((pista,j)=>{const t=real(pista);card.append(el('div',{className:'row'},
@@ -2695,7 +2721,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-02 d';
+const VERSION='2027-01-02 e';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
@@ -3094,7 +3120,7 @@ function cronologia(){
       `${g.tipo==='gira'?'Concierto':'Festival'}: ${g.nombre||''}${f.ciudad||f.lugar?' · '+sitio(f):''}${soldOut(g,f)?' · '+soldOut(g,f):''}`,ver,g.cover));
   });
   actPublicas().forEach((a,i)=>add('a:'+i+a.year+a.gala,a.year,'Directo',`${a.estado==='Actuó'?'Actuación':'Actuación confirmada'} en ${a.gala}`));
-  premiosDe().filter(n=>n.res!=='Pendiente').forEach((n,i)=>add(`p:${n.year}:${llana(n.gala)}:${llana(n.cat||'')}:${n.ref||i}`,diaDe(S.premioFecha[clavePremio(n)],n.year),'Premios',`${n.res==='Ganado'?'Premio':'Nominación'}: ${n.cat||'sin categoría'} en ${n.gala}${obraDe(n)?' · '+obraDe(n):''}`,null,imagenComun(claveTrofeo(n.gala,n.year))||imagenComun(claveTrofeo(n.gala))));
+  premiosDe().filter(n=>n.res!=='Pendiente').forEach((n,i)=>add(`p:${n.year}:${llana(n.gala)}:${llana(n.cat||'')}:${n.ref||i}`,n.year,'Premios',`${n.res==='Ganado'?'Premio':'Nominación'}: ${n.cat||'sin categoría'} en ${n.gala}${obraDe(n)?' · '+obraDe(n):''}`,null,imagenComun(claveTrofeo(n.gala,n.year))||imagenComun(claveTrofeo(n.gala))));
   vigentes().forEach(c=>add(`c:${c.ref}:${llana(c.pais)}:${c.nivel}${c.mult}`,diaDe(c.fechaDada,c.year),'Certificaciones',`${nivelTxt(c)} en ${c.pais}: ${obraDe(c)}`,()=>abrirRef(c.ref),portadaCert(c)));
   bandas().forEach(b=>add('bs:'+b.id,b.fecha,'Documentales',`Estreno de ${comillas(tituloBanda(b))}, con música del artista`,()=>fichaBanda(b),b.poster));
   docus().forEach(d=>add('d:'+d.id,d.fecha,'Documentales',`Estreno de ${comillas(tituloDocu(d))}`,()=>fichaDocu(d),d.poster));
@@ -3300,7 +3326,7 @@ const todoLoEscrito=()=>[S.bio,...WIKI.map(([k])=>textoWiki(k))].filter(t=>t.tri
 const erasOrden=()=>S.eras.filter(e=>e.nombre).sort((a,b)=>(a.desde||'9999').localeCompare(b.desde||'9999'));
 const eraDe=f=>esISO(f)?erasOrden().filter(e=>esISO(e.desde)&&e.desde<=f&&(!esISO(e.hasta)||f<=e.hasta)).at(-1):undefined;
 const TIPOS_FOTO=['Promocional','Estudio','Concierto','Gala','Aparición pública'];
-const TIPOS_INEDITO=['Proyecto cancelado','Portada alternativa','Canción descartada','Otro'];
+const TIPOS_INEDITO=['Proyecto cancelado','Canción descartada','Otro'];
 function decisivos(){return cronologia().filter(h=>(h.id.startsWith('e:')&&(S.eventos.find(e=>'e:'+e.id===h.id)||{}).decisivo))}
 /* ---------- universo: escenas ---------- */
 const parrafos=t=>String(t||'').split(/\n+/).filter(Boolean).map(x=>el('p',{textContent:sinMarcas(x)}));
@@ -4270,10 +4296,6 @@ function escenario(clase,titulo){
   d.append(el('header',{className:'x-barra'},el('b',{textContent:titulo}),herr,anim,
     document.fullscreenEnabled?el('button',{textContent:'Pantalla completa',onclick(){document.fullscreenElement?document.exitFullscreen():d.requestFullscreen().catch(()=>{})}}):'',
     el('button',{textContent:'× Salir',onclick:()=>d.close()})),cuerpo);
-  const a=S.amb||{};
-  if(a.acento)d.style.setProperty('--ac',a.acento);
-  if(a.fondo)d.style.setProperty('--bg',a.fondo);
-  if(FUENTES[a.fuente])d.style.setProperty('--tit',FUENTES[a.fuente][1]);
   d.onclose=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});d.remove()};
   document.body.append(d);d.showModal();
   return {d,cuerpo,herr,aparecer(){
@@ -4523,7 +4545,7 @@ function abrirAlbum(r){
   const evo=evolucionDe(t),pu=pubActual(r.id),cr=notaMedia(criticas(r)),li=listasDe(...ids),giras=girasDeDisco(r),ac=actPublicas(...t.map(c=>c.id));
   const dos=(a,b)=>(b||'').trim()?seccion(a,...parrafos(b)):'';
   x.cuerpo.append(...[portada,
-    dos('Concepto artístico',[r.concepto,era&&era.estetica].filter(Boolean).join('\n')),
+    dos('Identidad visual',era&&era.estetica),
     seccion('Historia y proceso creativo',...((r.historia||'').trim()?parrafos(r.historia):[el('p',{textContent:historiaDe(r)})])),
     t.length?seccion('Canciones',el('div',{className:'x-libreto'},lista_,detalle)):'',
     previos.length?seccion('Los adelantos',mosaicoX(previos.map(s=>({img:s.cover,pie:`${s.title} · ${fecha(s.date,true)}`,ver:()=>fichaLanzamiento(s)})),'chico')):'',
@@ -4649,7 +4671,7 @@ const imagenTrofeo=n=>{const i=trofeoDe(n.gala,n.year);return i?perezosa(i,'Trof
 const clavePremio=n=>[llana(n.gala),n.year,llana(n.cat||''),n.ref||n.obra].join('|');
 const vistos_=()=>{try{return new Set(JSON.parse(localStorage.getItem('disco-trofeos-vistos')||'[]'))}catch(e){return new Set()}};
 function verTrofeo(n,todos){
-  ampliar(todos.map(p=>({nodo:()=>el('div',{className:'x-peana'},imagenTrofeo(p),el('h3',{textContent:p.gala}),el('p',{textContent:p.cat||'Premio'}),el('p',{textContent:[obraDe(p),fecha(S.premioFecha[clavePremio(p)],true)||p.year].filter(Boolean).join(' · ')})),pie:'',ver:p.ref&&p.ref!=='artista'?()=>abrirRef(p.ref):null})),todos.indexOf(n));
+  ampliar(todos.map(p=>({nodo:()=>el('div',{className:'x-peana'},imagenTrofeo(p),el('h3',{textContent:p.gala}),el('p',{textContent:p.cat||'Premio'}),el('p',{textContent:[obraDe(p),p.year].filter(Boolean).join(' · ')})),pie:'',ver:p.ref&&p.ref!=='artista'?()=>abrirRef(p.ref):null})),todos.indexOf(n));
 }
 function vitrinaPremios(l){
   const vistos=vistos_(),nuevos=new Set();
@@ -4686,46 +4708,25 @@ function abrirVitrina(){
 }
 
 /* ---------- 7 · filmoteca y documental interactivo ---------- */
-const capitulos=()=>S.capitulos.filter(c=>c.titulo&&yaPasado(c.desde)).sort((a,b)=>(a.desde||'0').localeCompare(b.desde||'0'));
-const enTramo=(c,f)=>esISO(f)&&f<=S.hoy&&(!c.desde||f>=c.desde)&&(!c.hasta||f<=c.hasta);
-function cuerpoCapitulo(c){
-  const dentro=f=>enTramo(c,f),rel=publicables().filter(r=>dentro(r.date)),temas=[...new Set(rel.flatMap(pistas))];
-  const ft=fotos(f=>f.img&&dentro(f.fecha)&&!['Logotipo','Tipografía'].includes(f.tipo)),vids=videos().filter(v=>dentro(v.fecha));
-  const tit=noticias().filter(n=>dentro(n.fecha)&&(n.titular||'').trim()),dec=declaraciones().filter(n=>dentro(n.fecha));
-  const hitos=cronologia().filter(h=>h.f.length===10&&dentro(h.f)&&h.cat!=='Directo');
-  const pr=premiados().filter(n=>dentro(S.premioFecha[clavePremio(n)])||(!S.premioFecha[clavePremio(n)]&&c.desde&&n.year>=c.desde.slice(0,4)&&n.year<=(c.hasta||S.hoy).slice(0,4)));
-  const enCap=conciertosHechos().filter(({f})=>dentro(f.fecha)),conc=enCap.filter(esPropio),enFest=enCap.length-conc.length,asis=sumaN(conc.map(x=>cuentas(x.f).asistencia));
-  const d=c.docu&&docus().find(x=>x.id===c.docu);
-  const datos=[rel.length?`${plural(rel.length,'lanzamiento','lanzamientos')} y ${plural(temas.length,'canción','canciones')}, que hoy suman ${corto(suma(temas,'streams'))} de streams.`:'',conc.length?`${plural(conc.length,'concierto propio','conciertos propios')}${asis!==null?` ante ${miles(asis)} personas`:''}.`:'',enFest?`${plural(enFest,'actuación en festivales','actuaciones en festivales')}.`:''].filter(Boolean).join(' ');
-  return [...parrafos(c.texto),datos?el('p',{className:'x-dato',textContent:datos}):'',
-    rel.length?mosaicoX(rel.map(r=>({img:r.cover,pie:r.title||etiquetaTipo(r),ver:()=>fichaLanzamiento(r)})),'chico'):'',ft.length?mosaicoFotos(ft,'polaroid'):'',
-    vids.length?el('div',{className:'x-videos'},...vids.map(videoCard)):'',
-    tit.length?el('div',{className:'x-titulares'},...tit.map(n=>el('button',{onclick:()=>fichaNoticia(n)},el('b',{textContent:n.titular}),el('small',{textContent:[n.medio,fecha(n.fecha,true)].filter(Boolean).join(' · ')})))):'',
-    dec.length?citas(dec):'',hitos.length?el('ul',{className:'x-hitos'},...hitos.map(h=>el('li',{textContent:`${fecha(h.f,true)} · ${h.t}`}))):'',
-    pr.length?vitrinaPremios(pr):'',d?el('button',{className:'x-pasar',textContent:'Ver «'+tituloDocu(d)+'»',onclick:()=>fichaDocu(d)}):''].filter(Boolean);
-}
+const capitulos=()=>erasOrden().filter(e=>e.nombre&&yaPasado(e.desde));
 function abrirDocumental(){
   const x=escenario('x-doc','La historia de '+artista()),l=capitulos();
-  const secs=l.map((c,i)=>{
-    const img=(fotos(f=>f.img&&enTramo(c,f.fecha))[0]||{}).img||(publicables().find(r=>r.cover&&enTramo(c,r.date))||{}).cover||'';
-    return el('article',{},conFondo(el('section',{className:'x-entrada corta'},el('small',{textContent:`Capítulo ${i+1}${c.desde?' · '+c.desde.slice(0,4):''}`}),el('h2',{textContent:c.titulo})),img),el('div',{className:'x-sec rev'},...cuerpoCapitulo(c)));
-  });
-  x.herr.append(xsel([['','Ir al capítulo…'],...l.map((c,i)=>[String(i),c.titulo])],'',v=>v!==''&&secs[+v].scrollIntoView({behavior:animado()?'smooth':'auto'}),'Capítulo'));
+  const secs=l.map((e,i)=>el('article',{},conFondo(el('section',{className:'x-entrada corta'},el('small',{textContent:`Episodio ${i+1}${e.desde?' · '+e.desde.slice(0,4):''}`}),el('h2',{textContent:e.nombre})),e.img||(datosEra(e).rel.find(r=>r.cover)||{}).cover||''),el('div',{className:'x-sec rev'},...cuerpoEra(e).slice(1).filter(Boolean))));
+  x.herr.append(xsel([['','Ir al episodio…'],...l.map((c,i)=>[String(i),c.nombre])],'',v=>v!==''&&secs[+v].scrollIntoView({behavior:animado()?'smooth':'auto'}),'Episodio'));
   x.cuerpo.append(...secs);x.aparecer();
 }
 function abrirFilmoteca(){
   const x=escenario('x-film','Filmoteca'),l=docusHoy();
   if(capitulos().length)x.herr.append(xbot('Documental interactivo',abrirDocumental));
-  if(capitulos().length)x.cuerpo.append(conFondo(el('button',{className:'x-final',onclick:abrirDocumental},el('small',{textContent:plural(capitulos().length,'capítulo','capítulos')}),el('b',{textContent:'La historia de '+artista()})),(publicables().find(r=>r.cover)||{}).cover));
+  if(capitulos().length)x.cuerpo.append(conFondo(el('button',{className:'x-final',onclick:abrirDocumental},el('small',{textContent:plural(capitulos().length,'episodio','episodios')}),el('b',{textContent:'La historia de '+artista()})),(publicables().find(r=>r.cover)||{}).cover));
   l.forEach(d=>{
     const ft=fotosDe(d.id).filter(f=>f.img),cr=notaMedia(criticas(d)),pu=pubActual(d.id),pr=premiosDe(d.id);
-    const caps=(d.capitulos||'').split('\n').map(v=>v.trim()).filter(Boolean),vinc=capitulos().filter(c=>c.docu===d.id);
+    const caps=(d.capitulos||'').split('\n').map(v=>v.trim()).filter(Boolean);
     x.cuerpo.append(el('article',{},conFondo(el('section',{className:'x-entrada fila'},d.poster?el('button',{ariaLabel:'Ampliar póster',onclick:()=>ampliar([{img:d.poster,pie:tituloDocu(d)}],0)},el('img',{src:d.poster,alt:'Póster'})):'',
       el('div',{},el('h2',{textContent:tituloDocu(d)}),el('small',{textContent:[d.plataforma,fecha(d.fecha,true)].filter(Boolean).join(' · ')}),...parrafos(d.sinopsis),el('button',{className:'x-pasar',textContent:'Ficha completa',onclick:()=>fichaDocu(d)}))),d.banner||d.poster),
-      el('div',{className:'x-sec rev'},...[esEnlace(d.trailer)?videoCard({url:d.trailer,titulo:'Tráiler de '+tituloDocu(d),sub:'Tráiler'}):'',caps.length?el('div',{},el('h4',{textContent:'Temporadas y capítulos'}),el('ul',{},...caps.map(v=>el('li',{textContent:v})))):'',
+      el('div',{className:'x-sec rev'},...[caps.length?el('div',{},el('h4',{textContent:'Episodios'}),el('ul',{},...caps.map(v=>el('li',{textContent:v})))):'',
         cifrasX([[cr===null?null:dosDec(cr),'crítica'],[pu?dosDec(pu.nota):null,'público'],...cifrasDocu(d).map(([n,v])=>[v,n.toLowerCase()])]),ft.length?mosaicoFotos(ft,'polaroid'):'',
-        pr.length?el('ul',{},...pr.map(n=>el('li',{textContent:`${n.res} · ${n.gala}${n.year?' '+n.year:''}: ${n.cat||''}`}))):'',
-        vinc.length?el('p',{textContent:'Capítulos de la historia relacionados: '+lista(vinc.map(c=>c.titulo))+'.'}):''].filter(Boolean))));
+        pr.length?el('ul',{},...pr.map(n=>el('li',{textContent:`${n.res} · ${n.gala}${n.year?' '+n.year:''}: ${n.cat||''}`}))):''].filter(Boolean))));
   });
   x.aparecer();
 }
@@ -4747,7 +4748,7 @@ function verUniverso(app){
   const l=experiencias();
   if(!l.length)app.append(vacioTxt('Aparecerá cuando haya lanzamientos, fotografías o premios.'));
   app.append(el('div',{className:'x-menu'},...l.map(([n,s,,abrir,src])=>conFondo(el('button',{onclick:abrir},el('b',{textContent:n}),el('small',{textContent:s})),src))));
-  if(!lector)app.append(el('div',{className:'tools'},boton('Añadir fotos, trofeos, capítulos y textos',()=>irVista('material'),'Material del Universo')));
+  if(!lector)app.append(el('div',{className:'tools'},boton('Añadir fotos y material inédito',()=>irVista('material'),'Material del Universo')));
 }
 /* ---------- material del Universo (edición) ---------- */
 const plegados=new Set();
@@ -4791,51 +4792,16 @@ function huecoTrofeo(gala,anio){
   if(img)b.style.backgroundImage=`url("${encodeURI(img)}")`;
   return el('div',{},b,i,el('small',{textContent:anio?'Solo '+anio:'General'}),img?boton('Quitar',()=>{ponerTrofeo(k,'');repintar()},'Quitar trofeo de '+gala+(anio?' '+anio:'')):'');
 }
-const EJEMPLOS_CAPITULOS=['Antes de la fama','Los primeros lanzamientos','La irrupción internacional','La consolidación artística','Los momentos de crisis','Las grandes giras','La despedida'];
-function editorCapitulo(c){
-  const dia=(k,t)=>rotulo(t,el('input',{type:'date',value:c[k]||'',ariaLabel:t+' del capítulo',onchange(){c[k]=this.value;repintar()}}));
-  return el('div',{className:'card'},el('div',{className:'tools'},el('span',{className:'type',textContent:'CAPÍTULO'}),boton('Borrar',()=>borrar(S.capitulos,S.capitulos.indexOf(c),c.titulo),'Borrar capítulo')),
-    entrada_(c,'titulo','Título del capítulo'),el('div',{className:'two'},dia('desde','Desde'),dia('hasta','Hasta')),area(c,'texto','Narración',5),
-    docus().length?rotulo('Documental relacionado',selSimple([['','Ninguno'],...docus().map(d=>[d.id,tituloDocu(d)])],c.docu||'',v=>{c.docu=v;cambio()},'Documental relacionado')):'');
-}
 function verMaterial(app){
-  app.append(h2('Material del Universo'),el('p',{textContent:'Aquí se sube solo lo que la web todavía no tiene. Portadas, textos, premios, giras y cifras salen de sus apartados.'}));
+  app.append(h2('Material del Universo'),el('p',{textContent:'Aquí solo van las fotos y el material inédito. Todo lo demás sale de sus apartados.'}));
   app.append(plegable('fotos',`Fotografías, logotipos y vídeos (${S.fotos.length})`,()=>{
     const l=S.fotos.filter(f=>!filtroFoto||f.tipo===filtroFoto);
     return [el('div',{className:'tools'},selSimple([['','Todos los tipos'],...[...TIPOS_FOTO,...TIPOS_FOTO_EXTRA]],filtroFoto,v=>{filtroFoto=v;pintar()},'Filtrar por tipo'),
       boton('+ Foto',()=>{S.fotos.push({id:uid('h'),img:'',pie:'',fecha:S.hoy,tipo:filtroFoto||'Promocional'});repintar()}),boton('+ Varias fotos a la vez',subirVarias)),...l.map(editorFoto)];
   }));
-  app.append(plegable('videoclips','Videoclips de las canciones',()=>canciones().filter(t=>t.name).map(t=>el('div',{className:'pais2'},el('span',{textContent:t.name}),entrada_(t,'video','Enlace al videoclip')))));
-  app.append(plegable('conceptos','Concepto de cada álbum y EP',()=>titulados().filter(r=>r.type!=='Single').map(r=>el('div',{},el('b',{textContent:r.title||r.type}),area(r,'concepto','Concepto artístico',3),area(r,'historia','Historia y proceso creativo',4)))));
-  app.append(plegable('detras','Detrás de las canciones',()=>{
-    const temas=canciones().filter(t=>t.name);
-    return [el('div',{className:'tools'},selSimple([['','+ Elegir canción…'],...temas.filter(t=>!(t.id in S.detras)).map(t=>[t.id,t.name])],'',v=>{if(v){S.detras[v]='';repintar()}},'Añadir historia de una canción')),
-      ...temas.filter(t=>t.id in S.detras).map(t=>el('div',{className:'card'},el('div',{className:'tools'},el('span',{className:'type',textContent:t.name}),boton('Borrar',async()=>{if(await preguntar(`¿Borrar la historia de "${t.name}"?`,'Borrar')){delete S.detras[t.id];repintar()}},'Borrar historia')),area(S.detras,t.id,'Significado, contexto personal, anécdotas, cómo se hizo',4)))];
-  }));
   app.append(plegable('inedito',`Material inédito (${S.inedito.length})`,()=>[el('div',{className:'tools'},boton('+ Material',()=>{S.inedito.push({id:uid('i'),titulo:'',tipo:'Canción descartada',texto:'',img:''});repintar()})),
     ...S.inedito.map(x=>el('div',{className:'card'},el('div',{className:'head'},subirImagen(x,'img','Imagen',1200),el('div',{className:'info'},entrada_(x,'titulo','Título'),selSimple(TIPOS_INEDITO,x.tipo,v=>{x.tipo=v;cambio()},'Tipo de material'),
       selSimple([['','No es de ningún proyecto'],...titulados().map(r=>[r.id,r.title||r.type])],x.ref||'',v=>{x.ref=v;cambio()},'Proyecto del material'),area(x,'texto','Qué era y por qué se quedó fuera'),el('div',{className:'tools'},boton('Borrar',()=>borrar(S.inedito,S.inedito.indexOf(x),x.titulo),'Borrar material'))))))]));
-  app.append(plegable('trofeos','Imágenes de los premios (valen para todas las carreras)',()=>{
-    const g=nombresGalas().map(name=>({name,ediciones:[S,...otras().map(c=>c.datos)].flatMap(d=>d.galas||[]).filter(x=>llana(x.name||'')===llana(name)).flatMap(x=>x.ediciones)}));
-    return g.length?g.map(x=>{const anios=[...new Set(x.ediciones.filter(e=>llenas(e).some(n=>n.res==='Ganado')).map(e=>String(e.year||'')).filter(Boolean))].sort();
-      return el('div',{},el('b',{textContent:x.name}),el('div',{className:'x-huecos'},huecoTrofeo(x.name),...anios.map(a=>huecoTrofeo(x.name,a))))}):[vacioTxt('Aparecerán las galas que apuntes en Premios.')];
-  }));
-  app.append(plegable('fechas','Fechas de premios y datos de certificaciones',()=>{
-    const p=premiados(),c=certsHoy();
-    return [p.length?el('h4',{textContent:'Fecha en que se ganó cada premio'}):'',...p.map(n=>{const k=clavePremio(n);return el('div',{className:'pais2'},el('span',{textContent:`${n.gala} ${n.year} · ${n.cat||obraDe(n)}`}),el('input',{type:'date',value:S.premioFecha[k]||'',ariaLabel:`Fecha de ${n.gala} ${n.year} ${n.cat}`,onchange(){this.value?S.premioFecha[k]=this.value:delete S.premioFecha[k];cambio()}}))}),
-      c.length?el('h4',{textContent:'Certificaciones: unidades, fecha y organismo'}):'',...c.map(x=>el('div',{className:'card'},el('b',{textContent:`${obraDe(x)} · ${x.pais} · ${nivelTxt(x)}`}),el('div',{className:'tres'},entrada_(x,'unidades','Unidades'),el('input',{type:'date',value:x.fechaDada||'',ariaLabel:'Fecha de la certificación',onchange(){x.fechaDada=this.value;cambio()}}),entrada_(x,'organismo',ORGANISMOS[llana(x.pais)]||'Organismo certificador'))))];
-  }));
-  if(S.docus.length)app.append(plegable('docus','Tráiler y capítulos de los documentales',()=>docus().map(d=>el('div',{className:'card'},el('b',{textContent:tituloDocu(d)}),entrada_(d,'trailer','Enlace al tráiler'),area(d,'capitulos','Temporadas y capítulos, uno por línea',4)))));
-  app.append(plegable('capitulos',`Documental interactivo: capítulos (${S.capitulos.length})`,()=>[el('div',{className:'tools'},boton('+ Capítulo',()=>{S.capitulos.push({id:uid('p'),titulo:'',desde:'',hasta:'',texto:''});repintar()}),
-    S.capitulos.length?'':boton('Crear los siete de ejemplo',()=>{EJEMPLOS_CAPITULOS.forEach(t=>S.capitulos.push({id:uid('p'),titulo:t,desde:'',hasta:'',texto:''}));repintar()})),
-    el('p',{textContent:'Cada capítulo recoge solo lo que pasó entre sus dos fechas. Borra los que no te sirvan.'}),...S.capitulos.map(editorCapitulo)]));
-  app.append(plegable('amb','Ambientación de las experiencias',()=>{
-    const color=(k,t,def)=>rotulo(t,el('input',{type:'color',value:S.amb[k]||def,ariaLabel:t,onchange(){S.amb[k]=this.value;cambio()}}));
-    return [el('div',{className:'tres'},color('fondo','Color de fondo','#07070a'),color('acento','Color de acento','#e8c66a'),rotulo('Tipografía de títulos',selSimple(Object.entries(FUENTES).map(([k,v])=>[k,v[0]]),S.amb.fuente||'sans',v=>{S.amb.fuente=v;cambio()},'Tipografía de títulos'))),
-      el('div',{className:'tools'},boton('Volver a los colores normales',()=>{S.amb={};repintar()}))];
-  }));
-  app.append(plegable('epilogo','Epílogo',()=>[el('p',{textContent:retiro()?'Cómo terminó su trayectoria. Sale al final de El viaje cuando la retirada es efectiva.':'Aparece en El viaje cuando el artista se retira.'}),
-    el('textarea',{value:S.epilogo,rows:4,ariaLabel:'Epílogo',oninput(){S.epilogo=this.value;cambio()}})]));
 }
 
 /* ---------- arranque ---------- */
