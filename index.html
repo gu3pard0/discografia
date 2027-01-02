@@ -355,6 +355,11 @@ dialog.x.x-luz{background:#000e;align-items:center;justify-content:center;gap:10
 .x-video p .pl{margin:0;min-height:0}
 @media(max-width:700px){.x-herr{flex-wrap:nowrap;overflow-x:auto;max-width:100%}.x-herr>*{flex:none;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){.x *{animation:none!important;transition:none!important}}
+.problemas{display:grid;gap:6px;margin:10px 0}
+.problemas label{display:flex;gap:8px;align-items:center}
+.problemas input{width:auto;flex:none}
+.senalando{position:fixed;z-index:99;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:#111;color:#fff;padding:10px 16px;border-radius:999px;box-shadow:0 4px 16px #0006;white-space:nowrap}
+body.senala main,body.senala header{cursor:crosshair}
 </style>
 </head>
 <body>
@@ -2721,7 +2726,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-02 e';
+const VERSION='2027-01-02 f';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
@@ -2731,14 +2736,71 @@ function apuntarFallo(donde,texto){
 }
 addEventListener('error',e=>apuntarFallo('web',e.message+' (línea '+e.lineno+')'));
 addEventListener('unhandledrejection',e=>apuntarFallo('web',e.reason&&e.reason.message||e.reason));
-$('#fallo').onclick=()=>{
-  const cuerpo=['**Qué estaba haciendo y qué ha pasado:**','','(escríbelo aquí)','','---','Versión: '+VERSION,'Pestaña: '+vista,
-    'Pantalla: '+innerWidth+'×'+innerHeight,'Navegador: '+navigator.userAgent,'Conectado: '+(navigator.onLine?'sí':'no'),
-    'Nube: '+($('#nube span')?.textContent||'sin usar')+' (versión '+meta.version+')',
-    'Tamaño de los datos: '+Math.round(local().length/1024)+' KB','','Últimos fallos:','```',...(fallos.length?fallos:['ninguno registrado']),'```'].join('\n');
-  const url='https://github.com/gu3pard0/discografia/issues/new?title='+encodeURIComponent('Fallo en '+vista)+'&body='+encodeURIComponent(cuerpo.slice(0,4000));
-  if(!open(url,'_blank'))location.href=url;
-};
+const PROBLEMAS=['Un dato o una cifra sale mal','Un botón o algo no funciona','Se ve mal o descuadrado','Texto mal escrito o repetido','No se guarda o no sincroniza','Falta algo'];
+const pestanas=()=>MENU.flatMap(m=>m[1]);
+const nombreVista=v=>(pestanas().find(x=>x[0]===v)||[v,v])[1];
+const datosTecnicos=()=>['Versión: '+VERSION,'Pantalla: '+innerWidth+'×'+innerHeight,'Navegador: '+navigator.userAgent,'Conectado: '+(navigator.onLine?'sí':'no'),
+  'Nube: '+($('#nube span')?.textContent||'sin usar')+' (versión '+meta.version+')','Tamaño de los datos: '+Math.round(local().length/1024)+' KB','','Últimos fallos:','```',...(fallos.length?fallos:['ninguno registrado']),'```'];
+/* lo que se toca en pantalla: qué es y en qué apartado está */
+function describir(n){
+  const limpio=t=>String(t||'').replace(/\s+/g,' ').trim().slice(0,160);
+  const que=n.closest('button,a,input,select,textarea,img,td,th,li,p,h1,h2,h3,h4,h5,label,summary,figure')||n;
+  let titulo='';
+  for(let x=que;x&&x!==document.body&&!titulo;x=x.parentElement){
+    for(let h=x;h&&!titulo;h=h.previousElementSibling)if(/^H[1-5]$/.test(h.tagName))titulo=limpio(h.textContent);
+  }
+  const card=que.closest('.card');
+  const nombre=limpio(que.getAttribute('aria-label')||que.getAttribute('alt')||(que.matches('input,textarea,select')?que.value:que.textContent))||'(sin texto)';
+  return [`«${nombre}» (${que.tagName.toLowerCase()}${que.className&&typeof que.className==='string'?'.'+que.className.trim().split(/\s+/)[0]:''})`,
+    titulo?'apartado: '+titulo:'',card?'recuadro: '+limpio(card.querySelector('b,h4,input,.type')?.value||card.querySelector('b,h4,.type')?.textContent):''].filter(Boolean).join(' · ');
+}
+const parteNuevo=()=>({donde:vista,tipos:[],texto:'',marcado:''});
+let parte=null;
+function senalar(){
+  const barra=el('div',{className:'senalando'},el('span',{textContent:'Toca lo que está mal'}),el('button',{textContent:'Cancelar',onclick:()=>fin()}));
+  const coger=e=>{
+    if(barra.contains(e.target))return;
+    e.preventDefault();e.stopImmediatePropagation();
+    if(e.type==='click'){parte.marcado=describir(e.target);parte.donde=vista;fin()}
+  };
+  const tecla=e=>{if(e.key==='Escape')fin()};
+  const tipos=['click','pointerdown','mousedown','mouseup','pointerup'];
+  function fin(){tipos.forEach(t=>removeEventListener(t,coger,true));removeEventListener('keydown',tecla);barra.remove();document.body.classList.remove('senala');ventanaFallo()}
+  document.body.append(barra);document.body.classList.add('senala');
+  tipos.forEach(t=>addEventListener(t,coger,true));addEventListener('keydown',tecla);
+}
+function informe(){
+  const que=parte.tipos.join(', ')||parte.texto.split('\n')[0].slice(0,60)||'Fallo señalado';
+  return {titulo:`${nombreVista(parte.donde)}: ${que}`.slice(0,200),
+    cuerpo:['**Apartado:** '+nombreVista(parte.donde),parte.tipos.length?'**Qué pasa:** '+parte.tipos.join(', '):'',parte.marcado?'**Señalado:** '+parte.marcado:'',
+      parte.texto.trim()?'**Comentario:** '+parte.texto.trim():'','','---',...datosTecnicos()].filter((x,i)=>x||i>3).join('\n').slice(0,6000)};
+}
+const abrirEnGitHub=({titulo,cuerpo})=>{const url='https://github.com/gu3pard0/discografia/issues/new?title='+encodeURIComponent(titulo)+'&body='+encodeURIComponent(cuerpo.slice(0,4000));if(!open(url,'_blank'))location.href=url};
+function ventanaFallo(){
+  parte=parte||parteNuevo();
+  const aviso_=el('p',{role:'status',className:'estado'}),aGitHub=boton('Abrir en GitHub',()=>abrirEnGitHub(informe()),'Abrir en GitHub');
+  aGitHub.hidden=true;
+  const enviar=el('button',{className:'main',textContent:'Enviar',async onclick(){
+    if(!parte.tipos.length&&!parte.marcado&&!parte.texto.trim()){aviso_.textContent='Marca qué pasa, señálalo o escribe algo.';return}
+    const datos=informe();
+    if(!NUBE.url||!clave()||lector){abrirEnGitHub(datos);parte=null;d.close();return}
+    enviar.disabled=true;aviso_.textContent='Enviando…';
+    try{const r=await rpc('reportar',datos);parte=null;d.close();avisar(`Enviado. Es la incidencia número ${r.numero}.`)}
+    catch(e){
+      enviar.disabled=false;aGitHub.hidden=false;
+      aviso_.textContent=e.codigo==='PGRST202'||/SIN_TOKEN/.test(e.message)?'Falta activar el envío automático (supabase-4.sql). De momento puedes abrirlo en GitHub.':'No se ha podido enviar. Vuelve a intentarlo o ábrelo en GitHub.';
+      apuntarFallo('reportar',e.message);
+    }
+  }});
+  const d=ventanaNube(el('h3',{textContent:'Reportar un fallo'}),
+    el('label',{},'Dónde',selSimple(pestanas(),parte.donde,v=>parte.donde=v,'Apartado del fallo')),
+    el('div',{className:'problemas'},...PROBLEMAS.map(t=>el('label',{},el('input',{type:'checkbox',checked:parte.tipos.includes(t),onchange(){parte.tipos=this.checked?[...parte.tipos,t]:parte.tipos.filter(x=>x!==t)}}),' '+t))),
+    parte.marcado?el('p',{},el('b',{textContent:'Señalado: '}),parte.marcado):'',
+    el('div',{className:'tools'},boton(parte.marcado?'Señalar otra cosa':'Señalar en la pantalla',()=>{d.close();senalar()},'Señalar en la pantalla')),
+    el('textarea',{value:parte.texto,rows:3,ariaLabel:'Comentario',placeholder:'Comentario (opcional)',oninput(){parte.texto=this.value}}),
+    aviso_,el('div',{className:'tools'},boton('Cancelar',()=>{parte=null;d.close()},'Cancelar'),aGitHub,enviar));
+}
+$('#fallo').onclick=()=>{parte=parteNuevo();ventanaFallo()};
 
 /* ---------- nube (Supabase) ---------- */
 /* vacío = la web funciona solo en este navegador. La llave «publishable» es pública; lo que protege es tu clave. */
