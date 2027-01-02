@@ -475,23 +475,31 @@ function pintarExtras(){
 /* avisa si la fecha actual no tiene registro o si las cifras han cambiado desde que se guardó */
 function pintarPendiente(){
   let h=esISO(S.hoy)&&S.historial[S.hoy];const caja=$('#pendiente');
+  const btn=caja.querySelector('button');btn.textContent='Guardar cifras';
   if(soloAnuales){
     caja.hidden=!esISO(S.hoy)||porEstado(S.hoy,'anual').every(t=>{const v=((h&&h.songs)||{})[t.id];return v&&numero(t.streams)===numero(v[0])&&numero(t.views)===numero(v[1])});
     if(!caja.hidden)caja.firstElementChild.textContent=`No has guardado las cifras anuales del ${fecha(S.hoy,true)}.`;
     return;
   }
-  /* vale cualquier guardado desde el día 1 del mes hasta la fecha actual */
-  const uno=esISO(S.hoy)?S.hoy.slice(0,8)+'01':'';
-  const ultima=Object.keys(S.historial).filter(d=>d>=uno&&d<=S.hoy&&!S.historial[d].soloAnuales).sort().pop();
+  /* no hay calendario fijo: solo se avisa de cambios sin guardar y, en diciembre, de la revisión anual */
+  if(!esISO(S.hoy)){caja.hidden=true;return}
+  const ultima=Object.keys(S.historial).filter(d=>d<=S.hoy&&!S.historial[d].soloAnuales).sort().pop();
   h=ultima&&S.historial[ultima];
-  const cambiadas=h&&(numero(S.oyentes)!==numero(h.oyentes)||numero(S.subs)!==numero(h.subs)||(h.songs&&porEstado(S.hoy,'normal').some(t=>{
-    const v=h.songs[t.id];return v?numero(t.streams)!==numero(v[0])||numero(t.views)!==numero(v[1]):ultima===S.hoy})));
-  caja.hidden=!esISO(S.hoy)||(!!h&&!cambiadas);
-  if(caja.hidden)return;
-  caja.firstElementChild.textContent=h?`Has cambiado cifras y no están guardadas en el ${fecha(S.hoy,true)}.`
-    :`Falta la actualización del ${fecha(uno,true)}${S.hoy.slice(5,7)==='12'?', con la revisión anual de diciembre':''}. Actualiza las cifras y guárdalas.`;
+  const normales=porEstado(S.hoy,'normal'),conCifras=t=>!!(numero(t.streams)||numero(t.views));
+  const cambiadas=h?numero(S.oyentes)!==numero(h.oyentes)||numero(S.subs)!==numero(h.subs)||(!!h.songs&&normales.some(t=>{
+    const v=h.songs[t.id];return v?numero(t.streams)!==numero(v[0])||numero(t.views)!==numero(v[1]):conCifras(t)})):normales.some(conCifras);
+  const revision=faltaRevision();
+  caja.hidden=!cambiadas&&!revision;
+  if(cambiadas)caja.firstElementChild.textContent=h?`Has cambiado cifras desde las guardadas el ${fecha(ultima,true)} y no están guardadas en el ${fecha(S.hoy,true)}.`
+    :'Todavía no has guardado ninguna cifra.';
+  else if(revision){caja.firstElementChild.textContent=`Queda pendiente la revisión anual de diciembre de ${S.hoy.slice(0,4)}. Vale cualquier día del mes.`;btn.textContent='Hacer la revisión'}
 }
-$('#pendiente button').onclick=()=>{soloAnuales?registrarAnuales():registrar();pintar();cambio()};
+/* la revisión anual se hace en diciembre, sin día fijo */
+function faltaRevision(){
+  if(!esISO(S.hoy)||S.hoy.slice(5,7)!=='12'||!porEstado(S.hoy,'anual').length)return false;
+  return !Object.entries(S.historial).some(([d,h])=>d.startsWith(S.hoy.slice(0,7))&&d<=S.hoy&&(h.revision||h.soloAnuales));
+}
+$('#pendiente button').onclick=e=>{if(e.target.textContent==='Hacer la revisión'){irVista('datos');soloAnuales=true;pintar();scrollTo(0,0);return}soloAnuales?registrarAnuales():registrar();pintar();cambio()};
 /* con el orden automático se muestran de mayor a menor sin tocar el orden manual; los empates lo respetan */
 const paisesOrden=()=>S.paisesAuto?[...S.paises].sort((a,b)=>!a[0]-!b[0]||(parseFloat(String(b[1]).replace(',','.'))||0)-(parseFloat(String(a[1]).replace(',','.'))||0)):S.paises;
 function pintarFiltro(){
@@ -613,8 +621,8 @@ function salidas(){
   return m;
 }
 const sumaDias=(iso,n)=>new Date(Date.parse(iso)+n*864e5).toISOString().slice(0,10);
-/* Calendario (se actualiza el día 1): lo del año en curso, cada mes; lo de octubre a diciembre,
-   también cada mes hasta junio del año siguiente; el resto, una vez al año, el 1 de diciembre. */
+/* Se actualiza cuando se quiera lo del año en curso (y lo de octubre a diciembre hasta junio del
+   año siguiente); el resto, una vez al año, en diciembre. */
 const anualDesdeFecha=f=>`${+f.slice(0,4)+1}-${+f.slice(5,7)>=10?'07':'01'}-01`;
 /* cómo se cuenta una canción publicada el día f, vista en la fecha d */
 function estado(t,f,d){
@@ -649,7 +657,9 @@ function registrar(){
   if(!esISO(S.hoy))return;
   ids();
   const c=[...porEstado(S.hoy,'normal'),...porEstado(S.hoy,'anual')];
-  S.historial[S.hoy]={oyentes:numero(S.oyentes),subs:numero(S.subs),paises:S.paises.filter(p=>p[0]).map(p=>[p[0],p[1]]),songs:Object.fromEntries(c.map(t=>[t.id,[t.streams,t.views]]))};
+  const previo=S.historial[S.hoy],antes=Object.keys(S.historial).filter(d=>d<S.hoy).sort().reverse();
+  const tocadas=S.hoy.slice(5,7)==='12'&&porEstado(S.hoy,'anual').some(t=>{const v=antes.map(d=>(S.historial[d].songs||{})[t.id]).find(Boolean);return v&&(numero(t.streams)!==numero(v[0])||numero(t.views)!==numero(v[1]))});
+  S.historial[S.hoy]={...(tocadas||previo&&(previo.revision||previo.soloAnuales)?{revision:true}:{}),oyentes:numero(S.oyentes),subs:numero(S.subs),paises:S.paises.filter(p=>p[0]).map(p=>[p[0],p[1]]),songs:Object.fromEntries(c.map(t=>[t.id,[t.streams,t.views]]))};
 }
 /* Solo se exigen las canciones que se cuentan en esa fecha. Del resto se arrastra la última cifra conocida. */
 /* guarda en la fecha actual solo las canciones anuales, sin tocar lo demás que hubiera ese día */
@@ -657,7 +667,7 @@ function registrarAnuales(){
   if(!esISO(S.hoy))return;
   ids();
   const h=S.historial[S.hoy];
-  S.historial[S.hoy]={...(h||{soloAnuales:true}),songs:{...(h&&h.songs),...Object.fromEntries(porEstado(S.hoy,'anual').map(t=>[t.id,[t.streams,t.views]]))}};
+  S.historial[S.hoy]={...(h||{soloAnuales:true}),...(S.hoy.slice(5,7)==='12'?{revision:true}:{}),songs:{...(h&&h.songs),...Object.fromEntries(porEstado(S.hoy,'anual').map(t=>[t.id,[t.streams,t.views]]))}};
 }
 function pantallaAnuales(app){
   const rel=S.releases.filter(r=>r.id!==editando&&anualDesde(r));
@@ -665,7 +675,7 @@ function pantallaAnuales(app){
   const dia=el('input',{type:'date',value:S.hoy,onchange(){if(this.value){S.hoy=this.value;pintar();cambio()}}});
   const guardarBtn=()=>el('button',{className:'main',textContent:'Guardar cifras anuales',onclick(){registrarAnuales();cambio();this.textContent='Guardado ✓'}});
   app.append(h2('Actualizar anuales'),el('div',{className:'card'},
-    el('p',{textContent:'Aquí solo están los lanzamientos que se actualizan una vez al año, el 1 de diciembre. Al guardar, lo demás de esa fecha no se toca.'}),
+    el('p',{textContent:'Aquí solo están los lanzamientos que se actualizan una vez al año, en diciembre (el día que quieras). Al guardar, lo demás de esa fecha no se toca.'}),
     el('label',{},'Fecha actual',dia),el('div',{className:'tools'},guardarBtn(),boton('Volver a todos',()=>{soloAnuales=false;pintar();cambio()}))));
   rel.filter(r=>!(r.type==='Single'&&enDisco.has(r.id))).forEach(r=>{
     app.append(el('div',{className:'card'},el('b',{textContent:`${r.type} · ${r.title||''}`}),
@@ -911,7 +921,7 @@ function cifrasAntiguas(app){
     }
     caja.append(el('div',{className:'two'},el('label',{},'Oyentes mensuales',cifra(nuevo,'oyentes','oyentes')),el('label',{},'Suscriptores',cifra(nuevo,'subs','suscriptores'))),
       el('p',{},el('button',{className:'main',textContent:'Guardar cifras del '+fecha(antigua,true),onclick(){
-        S.historial[antigua]={oyentes:numero(nuevo.oyentes),subs:numero(nuevo.subs),
+        S.historial[antigua]={...(h.revision||h.soloAnuales?{revision:true}:{}),oyentes:numero(nuevo.oyentes),subs:numero(nuevo.subs),
           songs:Object.fromEntries([
             ...Object.entries(h.songs||{}).filter(([id])=>!nuevo.songs[id]),
             ...Object.entries(nuevo.songs).filter(([,o])=>o.streams||o.views).map(([id,o])=>[id,[o.streams,o.views]])])};
@@ -924,10 +934,10 @@ function cifrasAntiguas(app){
 function reglasConteo(app){
   const texto=(v,fn,ph,tipo='text')=>el('input',{type:tipo,value:v,placeholder:ph,ariaLabel:ph,onchange(){fn(this.value.trim());cambio()}});
   const caja=el('div',{className:'card'},el('label',{},'Una canción empieza a contarse a los … días de salir',texto(S.espera,v=>S.espera=Math.max(0,parseInt(v)||0),'días')));
-  caja.append(el('p',{textContent:'Se actualiza el día 1 de cada mes.'}),
-    el('p',{textContent:'Cada mes: los lanzamientos del año en curso.'}),
-    el('p',{textContent:'Cada mes hasta junio del año siguiente: además, lo que salió en octubre, noviembre o diciembre.'}),
-    el('p',{textContent:'Una vez al año, el 1 de diciembre: todo lo anterior.'}));
+  caja.append(el('p',{textContent:'Las cifras se actualizan cuando quieras, sin día fijo.'}),
+    el('p',{textContent:'Cuando actualices: los lanzamientos del año en curso.'}),
+    el('p',{textContent:'Hasta junio del año siguiente: además, lo que salió en octubre, noviembre o diciembre.'}),
+    el('p',{textContent:'Una vez al año, en diciembre: todo lo anterior.'}));
   app.append(h2('Reglas de conteo'),caja);
 }
 
@@ -2429,8 +2439,8 @@ function tarjeta(r,i){
   const card=el('div',{className:'card'},el('div',{className:'head'},cover,info));
   card.dataset.id=r.id;
   const anual=anualDesde(r);
-  if(anual)info.append(el('div',{textContent:'Se actualiza una vez al año, el 1 de diciembre.'}));
-  else if(esISO(r.date)&&r.date.slice(0,4)<S.hoy.slice(0,4))info.append(el('div',{textContent:`Se actualiza cada mes hasta junio de ${S.hoy.slice(0,4)} (salió a final de año).`}));
+  if(anual)info.append(el('div',{textContent:'Se actualiza una vez al año, en diciembre.'}));
+  else if(esISO(r.date)&&r.date.slice(0,4)<S.hoy.slice(0,4))info.append(el('div',{textContent:`Se sigue actualizando hasta junio de ${S.hoy.slice(0,4)} (salió a final de año).`}));
   info.append(el('textarea',{value:r.historia||'',placeholder:'Historia de este lanzamiento (opcional, sale en su ficha)',ariaLabel:'Historia',oninput(){r.historia=this.value;cambio()}}));
   const pr=premiosDe(r.id,...pistas(r).map(t=>t.id));
   if(pr.length)info.append(el('div',{textContent:'Premios: '+resumenPremios(pr)}));
@@ -2770,7 +2780,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-02 p';
+const VERSION='2027-01-02 q';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
