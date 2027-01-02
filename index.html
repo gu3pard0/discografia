@@ -2395,7 +2395,8 @@ $('#img').onchange=async e=>{
 };
 /* créditos: el nombre de la historia es el oficial; quién es en el juego es una nota privada */
 const nombresDe=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
-const compositorDe=t=>(t.compositor||'').trim()||(raiz(t).compositor||'').trim()||artista();
+const firma=()=>(dato('nombreReal')||'').trim()||artista();
+const compositorDe=t=>(t.compositor||'').trim()||(raiz(t).compositor||'').trim()||firma();
 const productorDe=t=>(t.productor||'').trim()||artista();
 const juntos=(l,de)=>[...new Map(l.flatMap(t=>nombresDe(de(t))).map(n=>[llana(n),n])).values()].join(', ');
 function editorCreditos(temas,single){
@@ -2409,7 +2410,7 @@ function editorCreditos(temas,single){
   });
   const caja=(t,k,ph,texto)=>el('label',{},texto,el('input',{value:t[k]||'',ariaLabel:texto+' de '+t.name,placeholder:ph,oninput(){this.value.trim()?t[k]=this.value:delete t[k];cambio()},onchange(){privadas.open=false}}));
   return el('details',{},el('summary',{textContent:'Compositor y productor'}),el('p',{textContent:'Nombres de la historia. Si son varios, sepáralos con comas.'}),
-    ...temas.map(t=>el('div',{},single?'':el('b',{textContent:t.name}),el('div',{className:'two'},caja(t,'compositor','Compositor: '+(originalDe(t)?compositorDe(t):artista()),'Compositor'),caja(t,'productor','Productor: '+artista(),'Productor')))),privadas);
+    ...temas.map(t=>el('div',{},single?'':el('b',{textContent:t.name}),el('div',{className:'two'},caja(t,'compositor','Compositor: '+(originalDe(t)?compositorDe(t):firma()),'Compositor'),caja(t,'productor','Productor: '+artista(),'Productor')))),privadas);
 }
 function tarjeta(r,i){
   const single=r.type==='Single';
@@ -2769,7 +2770,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-02 o';
+const VERSION='2027-01-02 p';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
