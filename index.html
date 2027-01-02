@@ -1462,7 +1462,7 @@ function fichaCancion(t){
 function verWiki(app){
   if(wikiEditando&&!lector){
     app.append(el('div',{className:'wtabs'},el('div',{},el('button',{textContent:'Leer',onclick:()=>editarWiki(false)}),el('button',{textContent:'Editar',ariaPressed:'true'}))),
-      el('p',{textContent:'Aquí se escribe. Lo demás (discos, premios, giras…) sale solo de sus secciones.'}),editorPerfil(),editorWiki());
+      el('p',{textContent:'Aquí se escribe. Lo demás (discos, premios, giras…) sale solo de sus secciones.'}),editorPrincipal(),editorPerfil(),editorWiki());
     return;
   }
   app.append(selectorWiki());
@@ -1569,6 +1569,9 @@ const PERFIL=[['nombreReal','Nombre de nacimiento'],['lugar','Lugar de nacimient
 const dato=k=>String((S.perfil||{})[k]||'').trim();
 const edadEn=()=>esISO(S.nacimiento)&&S.nacimiento<S.hoy?+S.hoy.slice(0,4)-+S.nacimiento.slice(0,4)-(S.hoy.slice(5)<S.nacimiento.slice(5)?1:0):null;
 let abiertaPerfil=false;
+const editorPrincipal=()=>el('div',{className:'card'},
+  rotulo('Nombre del artista',campo(S.artista,v=>{S.artista=v;document.querySelector('header h1').textContent=v||'Noah'},'Nombre del artista')),
+  el('label',{},'Biografía',el('textarea',{value:S.bio,rows:6,ariaLabel:'Biografía',oninput(){S.bio=this.value;cambio()}})));
 function editorPerfil(){
   if(lector)return '';
   S.perfil=S.perfil||{};
@@ -1607,7 +1610,7 @@ function editarWiki(si,apartado){
 }
 /* a dónde lleva el [editar] de cada apartado: al texto o a la sección donde están sus datos */
 const DONDE_SE_EDITA={'Discografía':'datos','Videografía':'datos','Giras':'directo','Festivales':'directo','Filmografía':'docus','Premios y nominaciones':'premios','Certificaciones':'certs',
-  'Listas de éxitos':'listas','Actuaciones en galas':'premios','Popularidad':'datos','Actualidad':'datos','Eras':'eras','Retirada':'retiro','Carrera':'momentos','Biografía':'datos'};
+  'Listas de éxitos':'listas','Actuaciones en galas':'premios','Popularidad':'datos','Actualidad':'datos','Eras':'eras','Retirada':'retiro','Carrera':'momentos'};
 const editarEn=titulo=>DONDE_SE_EDITA[titulo]?irVista(DONDE_SE_EDITA[titulo]):editarWiki(true,'escritos');
 function categorias(){
   const generos=(dato('generos')||'').split(/[,·\/]+/).map(t=>t.trim()).filter(Boolean),primero=enOrden().find(r=>esISO(r.date)&&dias(r)>=0);
@@ -2415,10 +2418,8 @@ function pintar(){
   if(soloAnuales&&!S.releases.some(anualDesde))soloAnuales=false;
   if(soloAnuales){pantallaAnuales(app);pintarTexto();scrollTo(0,y);return}
   const porFecha=el('input',{type:'date',value:S.hoy,onchange(){if(this.value){S.hoy=this.value;cambio()}}});
-  app.append(h2('Fecha y artista'),el('div',{className:'card two'},
+  app.append(h2('Fecha'),el('div',{className:'card two'},
     el('label',{},'Fecha actual',porFecha),
-    el('label',{},'Nombre del artista',campo(S.artista,v=>S.artista=v,'Artista')),
-    el('label',{},'Biografía (sale en la Wiki)',el('textarea',{value:S.bio,oninput(){S.bio=this.value;cambio()}})),
     el('div',{},el('p',{textContent:'Para las gráficas de evolución, pon en Fecha actual el día al que corresponden las cifras y guárdalas.'}),
       el('button',{textContent:'Guardar cifras de esta fecha',onclick(){registrar();cambio();this.textContent='Guardado ✓'}}))));
   app.append(el('h2',{textContent:'Añadir lanzamiento'}),el('div',{className:'tools'},...['Album','EP','Single'].map(t=>el('button',{textContent:'+ '+t,onclick:()=>nuevo(t)}))));
@@ -2680,7 +2681,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-02 b';
+const VERSION='2027-01-02 c';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
@@ -3668,7 +3669,7 @@ function validar(){
   const grafias=new Map();[...S.certs.map(c=>c.pais),...S.paises.map(p=>p[0]),...S.listas.map(e=>e.pais),...Object.values(S.ciudades)].filter(Boolean).forEach(p=>{const k=codigoPais(p)||llana(p);grafias.set(k,(grafias.get(k)||new Set()).add(p.trim()))});
   grafias.forEach(s=>{if(s.size>1)R(`El mismo país está escrito de varias formas: ${[...s].join(', ')}.`,'mapa')});
   /* contenido */
-  const textos=[['Biografía',S.bio,'datos'],...WIKI.map(([k,n])=>[n,textoWiki(k),'wiki']),...S.momentos.map(x=>['Momentos de '+x.year,x.text,'momentos']),...S.noticias.map(x=>['Noticia «'+x.titular+'»',x.texto||'','prensa'])];
+  const textos=[['Biografía',S.bio,'wiki'],...WIKI.map(([k,n])=>[n,textoWiki(k),'wiki']),...S.momentos.map(x=>['Momentos de '+x.year,x.text,'momentos']),...S.noticias.map(x=>['Noticia «'+x.titular+'»',x.texto||'','prensa'])];
   const conocidos=new Set([...titulados().map(x=>llana(x.title)),...canciones().map(t=>llana(t.name)),...docus().map(d=>llana(tituloDocu(d))),...S.directo.map(g=>llana(g.nombre||'')),...S.galas.map(g=>llana(g.name||'')),...S.inedito.map(x=>llana(x.titulo||''))]);
   const hitos=new Set(cronologia().map(h=>h.id));
   const st=suma(canciones(),'streams'),oyMax=Math.max(numero(S.oyentes),...guardados().map(d=>+valor(d,'oyentes')||0));
