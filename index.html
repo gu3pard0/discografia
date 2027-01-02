@@ -1406,7 +1406,8 @@ function ficha(titulo,cuerpo){
   d.onclose=()=>d.remove();$('#app').append(d);d.showModal();
 }
 const enlace=(txt,fn)=>el('button',{className:'pl',textContent:txt,onclick:fn});
-const tablaPremios=l=>tabla(['Año','Gala','Categoría','Obra','Resultado'],l.map(n=>[n.year||'-',n.gala,n.cat||'-',obraDe(n),n.res]));
+const resWiki=res=>res==='Ganado'?'Ganador':res==='No ganado'?'Nominado':res;
+const tablaPremios=l=>tabla(['Año','Gala','Categoría','Obra','Resultado'],l.map(n=>[n.year||'-',n.gala,n.cat||'-',obraDe(n),resWiki(n.res)]));
 function fichaLanzamiento(r){
   const t=pistas(r),c=[];
   if(r.cover)c.push(el('img',{className:'fimg',src:r.cover,alt:'Portada de '+r.title}));
@@ -1515,7 +1516,7 @@ function verWiki(app){
   }
   if(pr.length)sec('Premios',el('p',{textContent:resumenPremios(pr)+'.'}),...galas().filter(g=>g.ediciones.some(e=>llenas(e).length)).sort(porImportancia).flatMap(g=>{
     const l=pr.filter(n=>n.g===g);
-    return [el('h5',{textContent:`${g.name||'Gala'} · ${resumenPremios(l)}`}),tabla(['Año','Categoría','Obra','Resultado'],l.map(n=>[n.year||'-',n.cat||'-',obraDe(n),n.res]))];
+    return [el('h5',{textContent:`${g.name||'Gala'} · ${resumenPremios(l)}`}),tabla(['Año','Categoría','Obra','Resultado'],l.map(n=>[n.year||'-',n.cat||'-',obraDe(n),resWiki(n.res)]))];
   }));
   const actos=actPublicas();
   if(actos.length)sec('Actuaciones en galas',tablaAct(actos));
@@ -1597,7 +1598,7 @@ function enlazar(texto){
 }
 const parrafo=t=>el('p',{},...enlazar(t));
 function tablaW(cab,filas,clase=''){
-  const celda=(c,tag)=>{const x=el(tag);if(c&&c.res){x.textContent=c.res;x.className=c.res==='Ganado'?'si':c.res==='No ganado'?'no':'pend'}else x.append(c??'');return x};
+  const celda=(c,tag)=>{const x=el(tag);if(c&&c.res){x.textContent=resWiki(c.res);x.className=c.res==='Ganado'?'si':c.res==='No ganado'?'no':'pend'}else x.append(c??'');return x};
   return el('div',{className:'scroll'},el('table',{className:clase},el('thead',{},el('tr',{},...cab.map(c=>celda(c,'th')))),el('tbody',{},...filas.map(f=>el('tr',{},...f.map(c=>celda(c,'td')))))));
 }
 function infobox(titulo,imagen,grupos){
@@ -2637,7 +2638,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-01 n';
+const VERSION='2027-01-02 a';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
