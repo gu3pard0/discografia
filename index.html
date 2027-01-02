@@ -53,7 +53,20 @@ th,td{border:1px solid var(--line);padding:5px 8px;text-align:left}th{background
 [hidden]{display:none!important}
 .edicion{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.edicion .tools input{width:90px}
 body.enwiki header:not(.hero){position:static}
-body.enwiki main{max-width:1000px}
+body.enwiki main{max-width:1180px}
+body.enwiki #filtro{display:none}
+.wtabs{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #a2a9b1;margin:4px 0 12px}
+.wtabs>div{display:flex;gap:2px}.wtabs button{border:0;background:none;border-radius:0;padding:7px 10px;color:#36c;border-bottom:2px solid transparent;margin-bottom:-1px}
+.wtabs button[aria-pressed=true]{color:#202122;border-bottom-color:#202122;background:none}
+.enc .wedit{border:0;background:none;padding:0;margin-left:10px;color:#36c;font:400 12px system-ui,sans-serif;vertical-align:middle;cursor:pointer}
+.enc.conlado{display:grid;grid-template-columns:210px minmax(0,1fr);column-gap:28px}
+.enc.conlado>h1,.enc.conlado>.lema,.enc.conlado>.wtabs,.enc.conlado>p{grid-column:1/-1}
+.wlado{align-self:start;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
+.wlado .indice{min-width:0;display:block;border:0;background:none;padding:0;margin:0}.wlado .indice ol{padding-left:26px}
+body.enwiki{background:#fff}
+.wtexto{display:flow-root;min-width:0}
+.categorias{clear:both;border:1px solid #a2a9b1;background:#f8f9fa;padding:6px 10px;margin-top:24px;font-size:12.5px}
+.categorias span{color:#36c}.categorias span+span:before{content:" | ";color:#a2a9b1}
 .fm{margin-top:20px;background:#f3efe6;color:#16140f;border-radius:14px}
 .fm .hero{background:radial-gradient(900px 400px at 85% -10%,#4a3612,transparent 60%),#16140f;color:#f3efe6;padding:40px 24px 28px;border-radius:14px 14px 0 0;display:block;position:static;border:0}
 .fm .eyebrow{color:#d9a93f;font:600 12px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
@@ -111,7 +124,7 @@ blockquote{margin:10px 0;padding:6px 14px;border-left:4px solid #a87718;white-sp
 .pie{position:sticky;bottom:0;justify-content:flex-end;background:var(--card);border-top:1px solid var(--line);padding:10px 14px}
 .card.nuevo{outline:2px solid var(--ink)}
 .modos{margin-top:16px}.modos button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.enc{background:#fff;border:1px solid #a2a9b1;padding:24px 28px;margin-top:10px;display:flow-root;color:#202122;font-size:14px;line-height:1.6}
+.enc{background:#fff;border:0;padding:24px 28px;font-family:system-ui,-apple-system,Arial,sans-serif;margin-top:10px;display:flow-root;color:#202122;font-size:14px;line-height:1.6}
 .enc h1,.enc h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;border-bottom:1px solid #a2a9b1}
 .enc h1{font-size:30px;margin:0}.enc h2{font-size:22px;margin:24px 0 8px;text-transform:none;letter-spacing:0;color:#000}.enc h3{font-size:16px;margin:16px 0 4px}
 .enc .lema{font-size:12px;color:#54595d;margin-bottom:10px}
@@ -1447,8 +1460,13 @@ function fichaCancion(t){
 }
 
 function verWiki(app){
-  app.append(selectorWiki(),editorPerfil(),editorWiki());
-  if(S.wikiModo==='enciclo')return verEnciclopedia(app);
+  if(wikiEditando&&!lector){
+    app.append(el('div',{className:'wtabs'},el('div',{},el('button',{textContent:'Leer',onclick:()=>editarWiki(false)}),el('button',{textContent:'Editar',ariaPressed:'true'}))),
+      el('p',{textContent:'Aquí se escribe. Lo demás (discos, premios, giras…) sale solo de sus secciones.'}),editorPerfil(),editorWiki());
+    return;
+  }
+  app.append(selectorWiki());
+  if(S.wikiModo!=='revista')return verEnciclopedia(app);
   const nombre=S.artista||'Noah',rel=titulados(),c=canciones(),pr=premiosDe();
   const st=suma(c,'streams'),vi=suma(c,'views');
   const big=(v,t)=>el('div',{className:'big'},el('b',{textContent:v}),el('span',{textContent:t}));
@@ -1583,8 +1601,24 @@ const enlaceWeb=t=>/^https?:\/\/\S+$/i.test(t)?el('a',{href:t,target:'_blank',re
 
 /* ---------- wiki: versión enciclopedia ---------- */
 let articulo=null;
+let wikiEditando=false;
+function editarWiki(si,apartado){
+  wikiEditando=si;abiertaWiki=si&&apartado!=='perfil';abiertaPerfil=si&&apartado!=='escritos';pintar();scrollTo(0,0);
+}
+/* a dónde lleva el [editar] de cada apartado: al texto o a la sección donde están sus datos */
+const DONDE_SE_EDITA={'Discografía':'datos','Videografía':'datos','Giras':'directo','Festivales':'directo','Filmografía':'docus','Premios y nominaciones':'premios','Certificaciones':'certs',
+  'Listas de éxitos':'listas','Actuaciones en galas':'premios','Popularidad':'datos','Actualidad':'datos','Eras':'eras','Retirada':'retiro','Carrera':'momentos','Biografía':'datos'};
+const editarEn=titulo=>DONDE_SE_EDITA[titulo]?irVista(DONDE_SE_EDITA[titulo]):editarWiki(true,'escritos');
+function categorias(){
+  const generos=(dato('generos')||'').split(/[,·\/]+/).map(t=>t.trim()).filter(Boolean),primero=enOrden().find(r=>esISO(r.date)&&dias(r)>=0);
+  return [...generos.map(g=>'Artistas de '+g.toLowerCase()),esISO(S.nacimiento)?'Nacidos en '+S.nacimiento.slice(0,4):'',dato('lugar')?'Artistas de '+dato('lugar'):'',
+    primero?'Artistas que debutaron en '+anioDe(primero):'',...dato('sellos').split(/[,·]+/).map(t=>t.trim()).filter(Boolean).map(t=>'Artistas de '+t),
+    ganados()?'Ganadores de premios musicales':''].filter(Boolean);
+}
 function selectorWiki(){
-  return el('div',{className:'tools modos'},...[['revista','Revista'],['enciclo','Enciclopedia']].map(([v,n])=>el('button',{textContent:n,ariaPressed:String((S.wikiModo||'revista')===v),onclick(){S.wikiModo=v;articulo=null;pintar();cambio()}})));
+  const modo=S.wikiModo==='revista'?'revista':'enciclo';
+  return el('div',{className:'tools modos'},...[['enciclo','Enciclopedia'],['revista','Revista']].map(([v,n])=>el('button',{textContent:n,ariaPressed:String(modo===v),onclick(){S.wikiModo=v;articulo=null;pintar();cambio()}})),
+    modo==='revista'&&!lector?boton('Editar textos',()=>editarWiki(true),'Editar los textos de la Wiki'):'');
 }
 function ir(id){articulo=id;pintar();scrollTo(0,0)}
 const link=(id,texto)=>el('button',{className:'wl',textContent:texto,onclick:()=>ir(id)});
@@ -1760,9 +1794,17 @@ function verEnciclopedia(app){
 
   const art=el('article',{className:'enc'},el('h1',{textContent:titulo}),el('div',{className:'lema',textContent:'Enciclopedia de '+nombre}));
   if(articulo)art.append(el('p',{},link(null,'← Volver a '+nombre)));
-  art.append(caja,...entrada);
-  if(secciones.length>2)art.append(indice(secciones));
-  art.append(...cuerpo);
+  const pestanas=el('div',{className:'wtabs'},el('div',{},el('button',{textContent:'Artículo',ariaPressed:'true',onclick:()=>ir(null)})),
+    lector?'':el('div',{},el('button',{textContent:'Leer',ariaPressed:'true'}),el('button',{textContent:'Editar',onclick:()=>editarWiki(true)})));
+  art.querySelector('h1').after(pestanas);
+  if(!lector&&!articulo)secciones.forEach(x=>{if(x.titulo!=='Referencias'&&x.titulo!=='Enlaces externos')x.nodo.append(el('button',{className:'wedit',textContent:'[editar]',ariaLabel:'Editar '+x.titulo,onclick:()=>editarEn(x.titulo)}))});
+  const ancho=innerWidth>=1000&&secciones.length>2;
+  const texto=el('div',{className:'wtexto'},caja,...entrada);
+  if(!ancho&&secciones.length>2)texto.append(indice(secciones));
+  texto.append(...cuerpo);
+  if(!articulo){const cats=categorias();if(cats.length)texto.append(el('div',{className:'categorias'},el('b',{textContent:'Categorías: '}),...cats.map(t=>el('span',{textContent:t}))))}
+  if(ancho){art.classList.add('conlado');art.append(el('nav',{className:'wlado',ariaLabel:'Contenidos'},indice(secciones)),texto)}
+  else art.append(texto);
   app.append(art);
 }
 
@@ -2638,7 +2680,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-02 a';
+const VERSION='2027-01-02 b';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
@@ -4169,7 +4211,7 @@ const MENU=[['Música',[['datos','Datos'],['portadas','Portadas'],['versiones','
   ['Carrera',[['carreras','Carreras'],['revisar','Revisar']]],
   ['Comparar',[['comparar','Entre carreras']]]];
 const EN_LECTURA=['wiki','portadas','universo','crono','prensa','listas','mapa','stats','curio','carreras','comparar','versiones','bandas','giras','valoraciones','eras','records','productividad'];
-function irVista(v){soloAnuales=false;vista=v;articulo=null;pintar();scrollTo(0,0)}
+function irVista(v){soloAnuales=false;wikiEditando=false;vista=v;articulo=null;pintar();scrollTo(0,0)}
 function pintarMenu(){
   const grupos=MENU.map(([n,l])=>[n,l.filter(([k])=>!lector||EN_LECTURA.includes(k))]).filter(g=>g[1].length);
   const actual=grupos.find(([,l])=>l.some(([k])=>k===vista))||grupos[0];
