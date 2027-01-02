@@ -560,9 +560,17 @@ function preparar(){
   vincular();
   moverMaterial();
 }
+const juntarTextos=(a,b)=>[a,b].map(t=>(t||'').trim()).filter((t,i,l)=>t&&l.indexOf(t)===i).join('\n\n');
+/* la historia de una canción es la del single con el que salió */
+const historiaCancion=t=>((S.releases.find(r=>r.type==='Single'&&r.tracks[0]===t)||{}).historia||'').trim();
 /* lo que antes se escribía en «Material del Universo» pasa a su sitio; se puede repetir sin duplicar nada */
 function moverMaterial(){
-  const juntar=(a,b)=>[a,b].map(t=>(t||'').trim()).filter((t,i,l)=>t&&l.indexOf(t)===i).join('\n\n');
+  S.releases.forEach(r=>(r.tracks||[]).forEach(t=>{
+    const texto=!t.ref&&(S.detras[t.id]||'').trim();
+    if(texto&&!(r.historia||'').includes(texto))r.historia=juntarTextos(r.historia,r.type==='Single'?texto:`${t.name}: ${texto}`);
+    if(!t.ref)delete S.detras[t.id];
+  }));
+  const juntar=juntarTextos;
   S.releases.forEach(r=>{if((r.concepto||'').trim())r.historia=(r.historia||'').includes(r.concepto.trim())?r.historia:juntar(r.concepto,r.historia);delete r.concepto});
   (S.capitulos||[]).forEach(c=>{
     const texto=(c.texto||'').trim();
@@ -1489,7 +1497,7 @@ function fichaCancion(t){
   if(ce.length)c.push(el('h5',{textContent:'Certificaciones'}),tablaCerts(ce,false));
   const li=listasDe(t.id);
   if(li.length)c.push(el('h5',{textContent:'Listas de éxitos'}),tablaListas(li,false),...li.map(x=>grafPuestos(x.e)));
-  if((S.detras[t.id]||'').trim())c.push(el('h5',{textContent:'Detrás de la canción'}),...parrafos(S.detras[t.id]));
+  if(historiaCancion(t))c.push(el('h5',{textContent:'Historia'}),...parrafos(historiaCancion(t)));
   c.push(...extrasCancion(t),...enPrensa(t.id));
   ficha(t.name,c);
 }
@@ -1742,7 +1750,7 @@ function verEnciclopedia(app){
     caja=infobox(titulo,(al||donde[0]||{}).cover,[[`Canción de ${nombre}`,[['Publicación',fecha((donde[0]||{}).date,true)],['Álbum',al?link(al.id,al.title):''],['Pista',al?pistas(al).indexOf(tema)+1:''],['Escritor(es)',compositorDe(tema)],['Productor(es)',productorDe(tema)],['Streams',tema.streams||'0'],['Views YT',tema.views||'sin videoclip']].filter(x=>x[1]!=='')]]);
     sec('Rendimiento',el('p',{textContent:`Con ${tema.streams||'0'} de streams, ocupa el puesto ${puesto} entre las ${c.length} canciones del artista. ${tema.views?`Su videoclip acumula ${tema.views} de views en YouTube.`:'No cuenta con videoclip.'}`}),
       serie(Object.keys(S.historial).sort().filter(d=>(S.historial[d].songs||{})[tema.id]).map(d=>[d,numero(S.historial[d].songs[tema.id][0])]),'Evolución de streams'));
-    if((S.detras[tema.id]||'').trim())sec('Detrás de la canción',...S.detras[tema.id].trim().split(/\n+/).map(t=>ref.p(t)));
+    if(historiaCancion(tema))sec('Historia',...historiaCancion(tema).split(/\n+/).map(t=>ref.p(t)));
     const li=listasDe(tema.id);if(li.length)sec('Listas de éxitos',tablaListas(li,false,tablaW));
     const en=enPrensa(tema.id);if(en.length)sec('En la hemeroteca',en[1]);
     if(p.length)sec('Premios y nominaciones',...tablasPremios(p,false));
@@ -2410,8 +2418,6 @@ function tarjeta(r,i){
   if(pr.length)info.append(el('div',{textContent:'Premios: '+resumenPremios(pr)}));
   info.append(editorCriticas(r));
   const temas=r.tracks.filter(p=>!p.ref).map(real).filter(t=>t.name&&t.id);
-  if(temas.length)info.append(el('details',{},el('summary',{textContent:single?'Detrás de la canción':'Detrás de las canciones'}),...temas.map(t=>el('label',{},single?'':t.name,
-    el('textarea',{value:S.detras[t.id]||'',rows:3,ariaLabel:'Detrás de '+t.name,placeholder:'Significado, contexto personal, anécdotas, cómo se hizo',oninput(){this.value?S.detras[t.id]=this.value:delete S.detras[t.id];cambio()}})))));
   if(temas.length)info.append(editorCreditos(temas,single));
   card.append(el('div',{className:'row labels'},el('span',{textContent:single?'':'Canción'}),el('span',{textContent:'Streams'}),el('span',{textContent:'Views YT'}),el('span')));
   const atar=(i,obj,k)=>Object.assign(i,{obj,k});
@@ -2747,7 +2753,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-02 g';
+const VERSION='2027-01-02 h';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
@@ -3434,8 +3440,6 @@ function escenasFinales(){
   if(fotos.length)out.push(escena('era','',el('h2',{textContent:'Galería'}),galeria(fotos)));
   const dec=declaraciones().filter(n=>sinEra(n.fecha));
   if(dec.length)out.push(escena('era','',el('h2',{textContent:'En sus palabras'}),citas(dec)));
-  const temas=canciones().filter(t=>t.name&&(S.detras[t.id]||'').trim());
-  if(temas.length)out.push(escena('era','',el('h2',{textContent:'Detrás de las canciones'}),...temas.map(t=>el('article',{},el('h4',{textContent:t.name}),...parrafos(S.detras[t.id])))));
   const ine=S.inedito.filter(x=>x.titulo||x.img);
   if(ine.length)out.push(escena('era','',el('h2',{textContent:'Material inédito'}),el('div',{className:'galeria'},...ine.map(x=>el('figure',{},x.img?el('img',{src:x.img,alt:x.titulo}):'',el('figcaption',{},el('b',{textContent:x.titulo}),el('small',{textContent:x.tipo}),...parrafos(x.texto)))))));
   if(retirado()&&S.epilogo.trim())out.push(escena('era','',el('small',{textContent:'Epílogo'}),el('h2',{textContent:fecha(retiro().fecha,true)}),...parrafos(S.epilogo)));
@@ -4619,7 +4623,7 @@ function abrirAlbum(r){
   const lista_=el('ol',{className:'x-tracks'},...t.map((c,i)=>el('li',{},el('button',{onclick(){
     lista_.querySelectorAll('button').forEach(b=>b.ariaCurrent='false');this.ariaCurrent='true';
     detalle.replaceChildren(el('h4',{textContent:c.name}),cifrasX([[c.streams||'0','streams'],[c.views||'—','views'],[c.dur||'—','duración']]),
-      ...((S.detras[c.id]||'').trim()?parrafos(S.detras[c.id]):[el('p',{className:'x-mut',textContent:'Sin explicación escrita todavía.'})]),
+      ...parrafos(historiaCancion(c)),
       S.colabs[c.id]?el('p',{textContent:'Con '+S.colabs[c.id]}):'',esEnlace(c.video)?videoCard({url:c.video,titulo:c.name,sub:'Videoclip'}):'',el('button',{className:'x-pasar',textContent:'Ficha de la canción',onclick:()=>fichaCancion(c)}));
   }},el('i',{textContent:i+1}),el('span',{textContent:c.name}),el('em',{textContent:c.streams||'0'})))));
   const previos=singlesPrevios(r),alt=fotosDe(r.id,['Portada alternativa']),promo=fotos(f=>f.ref===r.id&&f.tipo!=='Portada alternativa'&&f.img),vids=videos().filter(v=>ids.includes(v.ref)||t.some(c=>c.video===v.url));
