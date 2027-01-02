@@ -117,7 +117,10 @@ blockquote{margin:10px 0;padding:6px 14px;border-left:4px solid #a87718;white-sp
 .fmdlg .mh button{background:none;color:#f3efe6}.fmdlg .mb{padding:14px 18px}
 .fimg{width:180px;float:right;margin:0 0 10px 14px;border-radius:8px}
 @media(max-width:560px){.rec{grid-template-columns:1fr}.fimg{float:none;width:100%}}
-.momento{display:grid;grid-template-columns:80px 1fr auto;gap:6px;margin-bottom:6px}
+.momanio summary{font-weight:700}
+.mom{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:8px;align-items:start;margin-top:10px}
+.mom textarea{width:100%;min-height:104px;resize:vertical}
+@media(max-width:560px){.mom .orden{display:flex;gap:6px;justify-content:flex-end}.mom{grid-template-columns:80px 1fr}.mom textarea{grid-column:1/-1;grid-row:2}}
 .alta{width:min(720px,96vw);max-height:92vh;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .alta::backdrop{background:rgba(10,10,8,.55)}
 .alta .card{border:0;margin:0}.alta .head>.info .tools button{display:none}
@@ -1241,7 +1244,7 @@ function verMomentos(app){
       }}))));
   anios.forEach(a=>{
     const l=S.momentos.filter(m=>m.year===a);
-    const d=el('details',{className:'card anio',open:abiertos.has(a)},el('summary',{textContent:`${a||'Sin año'} · ${plural(l.length,'momento','momentos')}`}),
+    const d=el('details',{className:'card momanio',open:abiertos.has(a)},el('summary',{textContent:`${a||'Sin año'} · ${plural(l.length,'momento','momentos')}`}),
       ...l.map((m,pos)=>{
         /* el orden de aquí es el de la Wiki: se intercambia con el vecino del mismo año */
         const mover=(paso,signo,texto)=>{const b=boton(signo,()=>{const i=S.momentos.indexOf(m),j=S.momentos.indexOf(l[pos+paso]);[S.momentos[i],S.momentos[j]]=[S.momentos[j],S.momentos[i]];repintar()},texto);b.disabled=!l[pos+paso];return b};
@@ -2764,7 +2767,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-02 i';
+const VERSION='2027-01-02 j';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
