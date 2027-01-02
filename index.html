@@ -2433,7 +2433,6 @@ function tarjeta(r,i){
   info.append(el('textarea',{value:r.historia||'',placeholder:'Historia de este lanzamiento (opcional, sale en su ficha)',ariaLabel:'Historia',oninput(){r.historia=this.value;cambio()}}));
   const pr=premiosDe(r.id,...pistas(r).map(t=>t.id));
   if(pr.length)info.append(el('div',{textContent:'Premios: '+resumenPremios(pr)}));
-  info.append(editorCriticas(r));
   const temas=r.tracks.filter(p=>!p.ref).map(real).filter(t=>t.name&&t.id);
   if(temas.length)info.append(editorCreditos(temas,single));
   card.append(el('div',{className:'row labels'},el('span',{textContent:single?'':'Canción'}),el('span',{textContent:'Streams'}),el('span',{textContent:'Views YT'}),el('span')));
@@ -2770,7 +2769,7 @@ function verCuriosidades(app){
 
 /* ---------- reportar fallos ---------- */
 /* el informe va a una issue pública: lleva solo datos técnicos, nunca la clave, las cifras ni las imágenes */
-const VERSION='2027-01-02 m';
+const VERSION='2027-01-02 n';
 let fallos=[];try{fallos=JSON.parse(localStorage.getItem('disco-fallos'))||[]}catch(e){}
 function apuntarFallo(donde,texto){
   let t=String(texto||'sin detalle').replace(/(data|img):[^\s"']+/g,'[imagen]');
@@ -3996,7 +3995,7 @@ function extremos(l,nombre){
 function verValoraciones(app){
   const rel=titulados(),rank=rankingCritica(),todas=rel.flatMap(r=>criticasHasta(r));
   app.append(h2('Crítica profesional'));
-  if(!rank.length)app.append(vacioTxt('No hay críticas con una nota que pueda leer. Se añaden en cada lanzamiento, en Datos.'));
+  if(!rank.length)app.append(vacioTxt('No hay críticas con una nota que pueda leer. Se añaden abajo, en «Apuntar valoraciones».'));
   else{
     app.append(tarjetas([['Puntuación media de la carrera',dosDec(media(rank.map(x=>x.n)))+'/10',plural(rank.length,'lanzamiento valorado','lanzamientos valorados')],...extremos(rank.map(x=>({t:x.r.title||x.r.type,n:x.n})),'trabajo')]));
     const anios=[...new Set(rank.map(x=>anioDe(x.r)).filter(Boolean))].sort();
@@ -4023,10 +4022,14 @@ function verValoraciones(app){
   const otros=[...docus().map(d=>[tituloDocu(d),'Documental',d]),...bandas().map(b=>[tituloBanda(b),b.tipo,b])].map(([n,t,x])=>[n,t,dosDec(notaCritica(x)),dosDec((pubActual(x.id)||{}).nota??null)]).filter(f=>f[2]!=='—'||f[3]!=='—');
   if(otros.length)app.append(subtitulo('Documentales y proyectos audiovisuales'),tabla(['Proyecto','Tipo','Crítica','Público'],otros));
   if(lector)return;
-  app.append(h2('Apuntar la puntuación del público'));
+  app.append(h2('Apuntar valoraciones'));
   const sel=el('select',{ariaLabel:'Qué quieres puntuar',onchange(){eligeVal=this.value;pintar()}},opcion('','Elige…'),...valorables().filter(g=>g[1].length).map(([n,l])=>el('optgroup',{label:n},...l.map(o=>opcion(...o)))));
   sel.value=eligeVal;app.append(el('div',{className:'tools'},sel));
   if(!sel.value)return;
+  /* crítica y público del mismo trabajo, juntos */
+  const obra=titulados().find(x=>x.id===sel.value);
+  if(obra)app.append(el('div',{className:'card'},el('h4',{textContent:'Crítica'}),editorCriticas(obra)));
+  app.append(el('h4',{textContent:'Público'}));
   const dia=el('input',{type:'date',value:S.hoy,ariaLabel:'Fecha de la puntuación'}),nota=el('input',{type:'number',min:0,max:10,step:.1,placeholder:'Nota sobre 10',ariaLabel:'Nota del público'}),num=el('input',{type:'number',min:0,step:1,placeholder:'N.º de valoraciones (opcional)',ariaLabel:'Número de valoraciones'});
   const id=eligeVal,h=(S.publico[id]||[]);
   app.append(el('div',{className:'card'},el('div',{className:'lote2 tres'},dia,nota,num,boton('Guardar',()=>{
